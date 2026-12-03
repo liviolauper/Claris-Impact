@@ -3,13 +3,38 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Header et barre de contrôle : disparaissent quand le scroll commence,
-// réapparaissent en douceur quand il s'arrête (scrollEnd ≈ 200 ms sans scroll).
+// Header et barre de contrôle :
+// - disparaissent quand le scroll commence ;
+// - réapparaissent quand le curseur entre dans les 40 px du haut (header)
+//   ou du bas (barre) du viewport ;
+// - restent affichés tant que le curseur est dans cette zone (ou sur la barre),
+//   puis disparaissent 2 s après sa sortie ;
+// - réapparaissent automatiquement en haut de la page et y restent affichés.
 // Réglage système « Réduire les animations » actif : fondu seul, sans glissement.
+const EDGE_ZONE = 40; // px
+const HIDE_DELAY = 2; // s
+const TOP_OFFSET = 1; // px : « en haut de la page » (tolère les scrolls fractionnaires)
+
+const isAtTop = () => window.scrollY <= TOP_OFFSET;
+
 const scrollBars = [
-  { el: document.querySelector(".site-header"), yPercent: -100 }, // vers le haut
-  { el: document.querySelector(".ctrl-bar"), yPercent: 100 }, // vers le bas
+  {
+    el: document.querySelector(".site-header"),
+    yPercent: -100, // sort par le haut
+    inZone: (y) => y <= EDGE_ZONE,
+  },
+  {
+    el: document.querySelector(".ctrl-bar"),
+    yPercent: 100, // sort par le bas
+    inZone: (y) => y >= window.innerHeight - EDGE_ZONE,
+  },
 ].filter(({ el }) => el);
+
+// Au rechargement, le navigateur restaure la position de scroll : ce n'est pas
+// un scroll du visiteur. Les barres ne réagissent qu'après ce délai.
+let pageSettled = false;
+const settle = () => setTimeout(() => (pageSettled = true), 500);
+document.readyState === "complete" ? settle() : window.addEventListener("load", settle, { once: true });
 
 if (scrollBars.length) {
   gsap.matchMedia().add(
@@ -19,37 +44,94 @@ if (scrollBars.length) {
     },
     (context) => {
       const { reduceMotion } = context.conditions;
+      // État propre à chaque barre : curseur dans la zone ? minuterie de masquage ?
+      const bars = scrollBars.map((bar) => ({ ...bar, inside: false, timer: null }));
 
-      const hide = () =>
-        scrollBars.forEach(({ el, yPercent }) =>
-          gsap.to(el, {
-            yPercent: reduceMotion ? 0 : yPercent,
-            autoAlpha: 0,
-            duration: 0.3,
-            ease: "power2.in",
-            overwrite: true,
-          })
+      const cancelHide = (bar) => {
+        bar.timer?.kill();
+        bar.timer = null;
+      };
+
+      const hide = (bar) => {
+        cancelHide(bar);
+        if (isAtTop()) return; // toujours affichées en haut de la page
+        gsap.to(bar.el, {
+          yPercent: reduceMotion ? 0 : bar.yPercent,
+          autoAlpha: 0,
+          duration: 0.3,
+          ease: "power2.in",
+          overwrite: true,
+        });
+      };
+
+      const show = (bar) => {
+        cancelHide(bar);
+        gsap.to(bar.el, {
+          yPercent: 0,
+          autoAlpha: 1,
+          duration: 0.9,
+          ease: "power3.out",
+          overwrite: true,
+        });
+      };
+
+      const setInside = (bar, inside) => {
+        if (inside === bar.inside) return;
+        bar.inside = inside;
+        if (inside) {
+          show(bar);
+        } else {
+          cancelHide(bar);
+          bar.timer = gsap.delayedCall(HIDE_DELAY, () => hide(bar));
+        }
+      };
+
+      // context.add("nom", fn) : fn n'est PAS exécutée tout de suite (contrairement à
+      // context.add(fn)) ; ses animations sont rattachées au contexte et annulées si
+      // le réglage change.
+      const onScrollStart = context.add("onScrollStart", () => {
+        if (!pageSettled) return; // scroll restauré par le navigateur au rechargement
+        bars.forEach((bar) => bar.inside || hide(bar));
+      });
+
+      // Arrivée en haut de la page : réafficher. Départ du haut : masquer (couvre
+      // un premier pas de scroll trop petit pour que scrollStart masque les barres).
+      let wasAtTop = isAtTop();
+      const onScroll = context.add("onScroll", () => {
+        const atTop = isAtTop();
+        if (atTop === wasAtTop) return;
+        wasAtTop = atTop;
+        if (atTop) {
+          bars.forEach(show);
+        } else if (pageSettled) {
+          bars.forEach((bar) => bar.inside || hide(bar));
+        }
+      });
+
+      const onPointerMove = context.add("onPointerMove", (event) => {
+        bars.forEach((bar) =>
+          setInside(bar, bar.inZone(event.clientY) || bar.el.contains(event.target))
         );
+      });
 
-      const show = () =>
-        scrollBars.forEach(({ el }) =>
-          gsap.to(el, {
-            yPercent: 0,
-            autoAlpha: 1,
-            duration: 0.9,
-            ease: "power3.out",
-            overwrite: true,
-          })
-        );
+      // Curseur sorti de la fenêtre : plus dans aucune zone
+      const onPointerOut = context.add("onPointerOut", (event) => {
+        if (!event.relatedTarget) bars.forEach((bar) => setInside(bar, false));
+      });
 
-      ScrollTrigger.addEventListener("scrollStart", hide);
-      ScrollTrigger.addEventListener("scrollEnd", show);
+      ScrollTrigger.addEventListener("scrollStart", onScrollStart);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerout", onPointerOut);
 
-      // Réglage modifié pendant la visite : retirer ces écouteurs
-      // (gsap.matchMedia remet aussi les barres dans leur état d'origine).
+      // Réglage modifié pendant la visite : retirer écouteurs et minuteries
+      // (gsap.matchMedia remet les barres dans leur état d'origine).
       return () => {
-        ScrollTrigger.removeEventListener("scrollStart", hide);
-        ScrollTrigger.removeEventListener("scrollEnd", show);
+        bars.forEach(cancelHide);
+        ScrollTrigger.removeEventListener("scrollStart", onScrollStart);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerout", onPointerOut);
       };
     }
   );
