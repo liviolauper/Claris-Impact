@@ -1,0 +1,21 @@
+// Tokens issus de Figma (fichier « prototype », page PAGE-design, maquette homepage).
+
+// sys7/nav-components
+$nav-bg: #ffffff; // bg-col
+$nav-on: #000000; // col-ON
+$nav-btn: #d1d1d1;
+$nav-retract: #d9d9d9;
+
+// sys7/windows/NAR-TXT(post-it)/yellow
+$postit-bg: #ffffb4; // bg
+$postit-stroke: #f9da49; // stroke+gradient
+$postit-btn: #f3b23e; // stroke-btn
+
+// Typographies
+$font-sys: "ChicagoFLF", "Chicago", sans-serif;
+$font-title: "IvyBodoni", "Ivy Bodoni", "ivybodoni", serif; // Adobe Fonts
+$font-body: "Myriad Pro", "myriad-pro", "Myriad", sans-serif; // Adobe Fonts
+
+// Gabarit de la maquette (1512 px de large)
+$header-h: 40px;
+$postit-w: 600px;

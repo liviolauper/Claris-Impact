@@ -1,13 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>eikon parcel starter</title>
+    <title>Claris'Impact</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="scss/main.scss" />
   </head>
-  <body>
-    <h1>Hello world</h1>
+  <body class="ci">
+    <!-- nav:header — un lien par chapitre (libellés provisoires) -->
+    <header class="site-header">
+      <nav class="site-header__nav" aria-label="Chapitres">
+        <ul class="site-header__list">
+          <li><a class="site-header__link" href="#chapitre-1">Chapitre 1.</a></li>
+          <li><a class="site-header__link" href="#chapitre-2">Chapitre 2.</a></li>
+          <li><a class="site-header__link" href="#chapitre-3">Chapitre 3.</a></li>
+          <li><a class="site-header__link" href="#chapitre-4">Chapitre 4.</a></li>
+          <li><a class="site-header__link" href="#chapitre-5">Chapitre 5.</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- nav:ctrl-bar — commandes du récit audio de Nonno (fichier fourni plus tard) -->
+    <aside class="ctrl-bar" aria-label="Récit audio">
+      <button class="ctrl-bar__retract" type="button" aria-expanded="true" aria-controls="ctrl-bar-controls">
+        <img src="assets/img/ctrl-retract.svg" width="80" height="80" alt="" />
+        <span class="visually-hidden">Replier les commandes</span>
+      </button>
+      <div class="ctrl-bar__controls" id="ctrl-bar-controls">
+        <div class="ctrl-bar__player">
+          <button class="ctrl-bar__btn" type="button" data-ctrl="prev">
+            <span class="visually-hidden">Recommencer ou chapitre précédent</span>
+          </button>
+          <button class="ctrl-bar__btn" type="button" data-ctrl="play" aria-pressed="false">
+            <span class="visually-hidden">Lecture / pause</span>
+          </button>
+          <button class="ctrl-bar__btn" type="button" data-ctrl="next">
+            <span class="visually-hidden">Chapitre suivant</span>
+          </button>
+        </div>
+        <button class="ctrl-bar__btn" type="button" data-ctrl="sound" aria-pressed="true">
+          <span class="visually-hidden">Son activé / coupé</span>
+        </button>
+      </div>
+      <!-- Narration principale (NarPrin) : src à renseigner -->
+      <audio class="ctrl-bar__audio" preload="none"></audio>
+    </aside>
+
+    <main class="story">
+      <!-- Un chapitre = primary (récit) → inter (transition) → secondary (exercice).
+           Dupliquer ce bloc pour les chapitres suivants (id chapitre-2, etc.). -->
+      <article class="chapter" id="chapitre-1" data-chapter="1">
+        <!-- section:primary — scrollytelling + récit audio, DA néo-System 7 -->
+        <section class="primary" aria-label="Chapitre 1 : récit">
+          <h1 class="hero-title">
+            <img class="hero-title__claris" src="assets/img/logo-claris.svg" width="152.58" height="48.372" alt="Claris" />
+            <span class="hero-title__apostrophe">
+              <img src="assets/img/logo-apostrophe.svg" width="50" height="50" alt="'" />
+            </span>
+            <img class="hero-title__impact" src="assets/img/logo-impact.svg" width="295.872" height="70.944" alt="Impact" />
+          </h1>
+
+          <div class="primary__posts">
+            <article class="post-it primary__post primary__post--1">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <h2 class="post-it__title">Montrer une idée</h2>
+                <p>ClarisImpact est un logiciel de création de supports instructifs et, ou graphiques sorti durant les années 1990.</p>
+                <p>Polyvalent, il permet avant tout de montrer, de partager des idées.</p>
+              </div>
+            </article>
+
+            <article class="post-it primary__post primary__post--2">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p>Vous devez présenter les résultats trimestriels de votre entreprise depuis une base de données? Avec ClarisImpact, c’est possible.</p>
+                <p>Vous souhaitez dépeindre le zoo de votre ville et les animaux qui le peuplent? Avec ClarisImpact, c’est possible.</p>
+                <p>Vous souhaitez réserver un hôtel en Laponie pour quelques jours à Noël? Avec ClarisImpact, ce … n’est pas possible.</p>
+                <p class="post-it__punch">Ça ne fait rien, vous allez tout de même aimer ClarisImpact!</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- section:inter — réservée à la transition primary → secondary (rôle à définir) -->
+        <section class="inter" data-transition="primary-to-secondary" aria-hidden="true"></section>
+
+        <!-- section:secondary — exercice sur ClarisImpact 2.0 (émulateur plus tard) -->
+        <section class="secondary" aria-label="Chapitre 1 : exercice">
+          <div class="secondary__emu">
+            <img src="assets/img/emu-placeholder.png" width="800" height="600" alt="Bureau de System 7.5.3 : emplacement de l'émulateur" />
+          </div>
+        </section>
+      </article>
+    </main>
 
     <script src="js/main.js" type="module"></script>
   </body>

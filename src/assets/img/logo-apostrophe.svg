@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="50" height="50" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="apostrophe-frame">
+<rect width="50" height="50" fill="black"/>
+<g id="apostrophe">
+<use xlink:href="#stroke0_0_35" fill="white"/>
+<mask id="stroke1_0_35" maskUnits="userSpaceOnUse" x="18.0422" y="13.5644" width="16" height="28" fill="black">
+<rect fill="white" x="18.0422" y="13.5644" width="16" height="28"/>
+<use xlink:href="#stroke0_0_35"/>
+</mask>
+<path d="M22.8114 38.7097C27.7653 35.7183 30.996 31.2311 30.996 26.8508C30.996 25.5687 30.3499 25.1414 29.8114 25.1414C28.7345 25.1414 27.5499 26.7439 24.9653 26.7439C21.4114 26.7439 19.0422 24.1798 19.0422 20.6542C19.0422 17.1285 21.7345 14.5644 25.396 14.5644C30.0268 14.5644 33.0422 18.8379 33.0422 24.714C33.0422 31.6585 28.7345 36.4661 23.4576 39.5644L22.8114 38.7097Z" stroke-width="2" stroke="white" mask="url(#stroke1_0_35)"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_35" d="M22.8114 38.7097C27.7653 35.7183 30.996 31.2311 30.996 26.8508C30.996 25.5687 30.3499 25.1414 29.8114 25.1414C28.7345 25.1414 27.5499 26.7439 24.9653 26.7439C21.4114 26.7439 19.0422 24.1798 19.0422 20.6542C19.0422 17.1285 21.7345 14.5644 25.396 14.5644C30.0268 14.5644 33.0422 18.8379 33.0422 24.714C33.0422 31.6585 28.7345 36.4661 23.4576 39.5644L22.8114 38.7097Z"/>
+</defs>
+</svg>

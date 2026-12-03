@@ -1,0 +1,27 @@
+// hero:title — wordmark Claris'Impact
+.hero-title {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 34px 106px;
+  background: $nav-bg;
+  box-shadow: 16px 16px 16px 0 $nav-on;
+}
+
+.hero-title__claris {
+  // SVG un peu plus grand que son cadre Figma (152.08 × 47.872) : trait débordant
+  margin: -0.25px;
+}
+
+.hero-title__apostrophe {
+  display: flex;
+  align-items: flex-start;
+  height: 95px;
+
+  img {
+    margin: 5.3px; // cadre 60.611 px autour du carré tourné de 50 px
+    transform: rotate(-14deg);
+  }
+}

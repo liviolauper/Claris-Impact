@@ -1,0 +1,28 @@
+// nav:header
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: $header-h;
+  background: $nav-bg;
+  border-bottom: 2px solid $nav-on;
+  overflow: hidden;
+}
+
+.site-header__list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 64px;
+  height: 100%;
+  padding: 3px 8px;
+  list-style: none;
+}
+
+.site-header__link {
+  font-family: $font-sys;
+  font-size: 24px;
+  line-height: normal;
+  color: $nav-on;
+  white-space: nowrap;
+}

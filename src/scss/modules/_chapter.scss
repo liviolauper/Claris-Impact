@@ -1,0 +1,46 @@
+// Chapitre : primary (récit) → inter (transition) → secondary (exercice)
+
+// section:primary — fond néo-System 7 (neo-sys:bg)
+.primary {
+  min-height: 2435px - $header-h;
+  padding: 142px 16px 715px; // hero à 182 px du haut de la maquette
+  background: url("../assets/img/neo-sys:bg.png") center top / cover no-repeat;
+}
+
+.primary__posts {
+  display: flex;
+  flex-direction: column;
+}
+
+// Positions de la maquette (1512 px) : post-it 1 à x = 252, post-it 2 à x = 56
+.primary__post--1 {
+  margin: 264px 0 0 max(0px, calc(50% - 504px));
+}
+
+.primary__post--2 {
+  margin: 138px 0 0 max(0px, calc(50% - 700px));
+}
+
+// section:inter — placeholder, rôle de transition à venir
+.inter {
+  height: 400px;
+}
+
+// section:secondary — fond tramé repris de CI 2.0 (damier 20 px)
+.secondary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 16px;
+  background: url("../assets/img/ci-bg-pattern.png") 0 0 / 40px 40px repeat;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.secondary__emu {
+  width: 800px;
+  max-width: 100%;
+  height: 600px;
+  image-rendering: pixelated;
+}

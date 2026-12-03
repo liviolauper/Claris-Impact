@@ -1,0 +1,41 @@
+// nav:ctrl-bar — commandes audio, fixées à droite
+.ctrl-bar {
+  position: fixed;
+  top: 404px;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+
+.ctrl-bar__retract {
+  display: block;
+  width: 80px;
+  height: 80px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ctrl-bar__controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 80px;
+  background: $nav-on;
+  overflow: hidden;
+}
+
+.ctrl-bar__player {
+  display: flex;
+  height: 100%;
+  background: $nav-btn;
+}
+
+.ctrl-bar__btn {
+  width: 100px;
+  height: 100%;
+  border: 0;
+  background: $nav-btn;
+  cursor: pointer;
+}
