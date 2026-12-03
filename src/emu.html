@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>eikon parcel starter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="scss/main.scss" />
+  </head>
+  <body>
+    <section class="emu">
+      <!-- Émulateur System 7.5.3 + ClarisImpact 2.0 (dossier emu/), écran 800×600.
+           `data-src` et non `src` : Parcel ne cherche pas à le résoudre, et js/main.js
+           ne charge l'iframe que lorsqu'elle approche de l'écran.
+           `allow` : mode rapide (SharedArrayBuffer). -->
+      <iframe
+        class="emu__frame"
+        title="System 7.5.3 avec ClarisImpact 2.0"
+        width="800"
+        height="600"
+        allow="cross-origin-isolated"
+        data-src="emu/"
+      ></iframe>
+      <!-- Désactivé (`hidden`) avec le verrouillage niveau 1. Recharge l'iframe : System 7.5.3 repart d'un disque neuf (voir js/main.js). -->
+      <p class="emu__actions" hidden>
+        <button type="button" class="emu__reset">Réinitialiser</button>
+      </p>
+    </section>
+
+    <script src="js/main.js" type="module"></script>
+  </body>
+</html>
