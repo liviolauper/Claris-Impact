@@ -2,9 +2,10 @@
 
 // section:primary — fond néo-System 7 (neo-sys:bg)
 .primary {
-  min-height: 2435px - $header-h;
-  padding: 142px 16px 715px; // hero à 182 px du haut de la maquette
-  background: url("../assets/img/neo-sys:bg.png") center top / cover no-repeat;
+  // Le fond passe sous le header fixe, comme dans la maquette
+  min-height: 2435px;
+  padding: 182px 16px 715px; // hero à 182 px du haut de la maquette
+  background: url("../assets/img/neo-sys:bg.webp") center top / cover no-repeat;
 }
 
 .primary__posts {

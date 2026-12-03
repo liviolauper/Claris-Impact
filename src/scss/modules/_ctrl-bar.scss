@@ -1,7 +1,7 @@
 // nav:ctrl-bar — commandes audio, fixées à droite
 .ctrl-bar {
   position: fixed;
-  top: 404px;
+  bottom: 0;
   right: 0;
   z-index: 10;
   display: flex;
