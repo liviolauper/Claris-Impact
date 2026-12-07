@@ -46,6 +46,10 @@
       <audio class="ctrl-bar__audio" preload="none"></audio>
     </aside>
 
+    <!-- [ScrollSmoother] enveloppes du défilement lissé (voir main.js).
+         Header et ctrl-bar restent dehors : position: fixed. -->
+    <div id="smooth-wrapper">
+    <div id="smooth-content">
     <main class="story">
       <!-- Un chapitre = primary (récit) → inter (transition) → secondary (exercice).
            Dupliquer ce bloc pour les chapitres suivants (id chapitre-2, etc.). -->
@@ -103,6 +107,8 @@
         </section>
       </article>
     </main>
+    </div>
+    </div>
 
     <script src="js/main.js" type="module"></script>
   </body>

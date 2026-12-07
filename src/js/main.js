@@ -1,7 +1,47 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+
+
+// ScrollSmoother - start
+if (document.querySelector("#smooth-content")) {
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    const smoother = ScrollSmoother.create({
+      wrapper: "#smooth-wrapper",
+      content: "#smooth-content",
+      // Temps (s) que met le contenu à rattraper le scroll. 1 = doux sans
+      // paraître « mou » ; monter vers 1.5 pour une ambiance plus lente.
+      smooth: 1,
+      // Écrans tactiles : léger lissage seulement (le doigt est déjà fluide)
+      smoothTouch: 0.1,
+    });
+
+    // Liens internes (#chapitre-1…) : défilement lissé au lieu du saut natif
+    const onLinkClick = (event) => {
+      const href = event.target.closest('a[href^="#"]')?.getAttribute("href");
+      const target = href && href !== "#" && document.querySelector(href);
+      if (!target) return;
+      event.preventDefault();
+      smoother.scrollTo(target, true, "top top");
+    };
+    document.addEventListener("click", onLinkClick);
+
+    // Réglage « Réduire les animations » activé pendant la visite :
+    // retirer smoother et écouteur, retour au scroll natif.
+    return () => {
+      smoother.kill();
+      document.removeEventListener("click", onLinkClick);
+    };
+  });
+}
+// ScrollSmoother - end
+
+
+
+
+
 
 // Header et barre de contrôle :
 // - disparaissent quand le scroll commence ;
