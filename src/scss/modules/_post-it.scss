@@ -39,11 +39,26 @@
   border: 0;
   background: $postit-btn;
   cursor: pointer;
+}
 
-  img {
+// Icône 24 px (frame-int) : fond du post-it + croix couleur stroke-btn,
+// dessinée par masque (forme de assets/img/btn-quit.svg) pour suivre la
+// couleur du chapitre
+.post-it__quit-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  background: $postit-bg;
+
+  &::before {
+    content: "";
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
+    background: $postit-btn;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18.0082 4L12 10.0083L5.9917 4L4 5.9917L9.97509 12L4 18.0082L5.9917 20L12 13.9917L18.0082 20L20 18.0082L13.9917 12L20 5.9917L18.0082 4Z'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
   }
 }
 
