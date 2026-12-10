@@ -110,7 +110,10 @@ function pixelTransition(section, { start, regionTop, reveal, reduceMotion }) {
   const measure = () => {
     if (!pixel) return;
     const height = window.innerHeight;
-    pixel.setRegion(regionTop(section, height), section.offsetWidth, height);
+    // Marge de 4 px autour de la partie visible : à position fractionnaire
+    // (scroll lissé), le bord de la zone ne doit pas tomber dans l'écran
+    // (sinon fine ligne non filtrée en haut ou en bas)
+    pixel.setRegion(regionTop(section, height) - 4, section.offsetWidth, height + 8);
     currentSize = null; // forcer la mise à jour de la case
   };
 

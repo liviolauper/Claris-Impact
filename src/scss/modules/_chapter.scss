@@ -1,5 +1,13 @@
 // Chapitre : primary (récit) → inter (transition) → secondary (exercice)
 
+// Fond noir sous les sections. Sans lui, pendant la transition (sections
+// noircies par filtre, scroll lissé à positions fractionnaires), le bord
+// anti-aliasé de chaque section laisse voir le fond blanc par défaut du
+// navigateur : ligne claire à la jointure .primary / .secondary.
+.chapter {
+  background: #000;
+}
+
 // section:primary — fond néo-System 7 (neo-sys:bg)
 .primary {
   // Le fond passe sous le header fixe, comme dans la maquette
