@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { initTransitionToCIEx } from "./transition:to-CI-ex.js";
+import { initPostIts } from "./narration-POSTIT.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -43,6 +44,8 @@ if (document.querySelector("#smooth-content")) {
   });
 }
 // ScrollSmoother - end
+
+initPostIts();
 
 // Transition primary → secondary (pixellisation + fondu au noir).
 // Après ScrollSmoother : les épinglages doivent être créés après lui.
