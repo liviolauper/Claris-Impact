@@ -57,11 +57,11 @@
            Phrases (.post-it__phrase) : surlignées pendant que Nonno les dit.
            data-phrase="s" sur une phrase = son temps de début ; sans valeur, il est
            estimé d'après la longueur du texte. Relevé à l'oreille : ouvrir tst.html?releve.
-           data-speech-end : fin de la parole (s), borne des estimations.
+           Début / fin de chaque chapitre : data-audio-start / data-speech-end sur [data-chapter].
            data-phrase-lead : avance (s) de l'apparition des phrases et du défilement vers
            les post-its sur la voix, pour tous les post-its. Le surlignage reste à l'heure.
            Relever toujours les vrais temps de la voix : l'avance s'ajoute toute seule. -->
-      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAPITRE-TOUS-mono96.m4a" preload="auto" data-speech-end="71.4" data-phrase-lead="2"></audio>
+      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAPITRE-TOUS-mono96.m4a" preload="auto" data-phrase-lead="2"></audio>
     </aside>
 
     <!-- Message au chargement : sans clic, les navigateurs bloquent le son.
@@ -83,8 +83,10 @@
     <main class="story">
       <!-- Un chapitre = primary (récit) → inter (transition) → secondary (exercice).
            Dupliquer ce bloc pour les chapitres suivants (id chapitre-2, etc.). -->
-      <!-- data-audio-start : temps (s) de la narration où commence le chapitre -->
-      <article class="chapter" id="chapitre-1" data-chapter="1" data-audio-start="0">
+      <!-- data-audio-start : temps (s) de la narration où commence le chapitre.
+           data-speech-end : fin de la voix du chapitre (s), borne des estimations.
+           data-narration-stop : la narration s'arrête là (exercice ensuite). -->
+      <article class="chapter" id="chapitre-1" data-chapter="1" data-audio-start="0" data-speech-end="71.4" data-narration-stop>
         <!-- section:primary — scrollytelling + récit audio, DA néo-System 7 -->
         <section class="primary" aria-label="Chapitre 1 : récit">
           <!-- Zone du titre : au moins un écran au chargement (voir _chapter.scss) -->
@@ -176,6 +178,214 @@
         </section>
         </div>
       </article>
+
+      <!-- section:chapters — chapitres 2 à 5, après l'exercice du chapitre 1 (« Passer
+           l'exercice » y mène). Une sous-section par chapitre, post-its alternés : chapitre 2
+           plutôt à droite, 3 à gauche, 4 à droite, 5 à gauche (le chapitre 1 est à gauche).
+           Nombre de post-its d'après le nombre de mots (≈ 47 mots par post-it, comme le ch. 1).
+           data-audio-start / data-speech-end : début et fin de la voix du chapitre dans
+           00-CHAPITRE-TOUS (s), estimés d'après les pauses de l'audio. data-cue : estimés
+           d'après la longueur du texte. À vérifier avec tst.html?releve.
+           data-narration-stop : la narration s'arrête à la fin de ce chapitre. -->
+      <section class="chapters" aria-label="Chapitres 2 à 5">
+        <article class="chapters__chapter chapters__chapter--right" id="chapitre-2" data-chapter="2" data-audio-start="79.0" data-speech-end="178.6" aria-label="Chapitre 2">
+          <div class="chapters__posts">
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="79.0">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <h2 class="post-it__title post-it__title--wrap"><span class="post-it__phrase">L’origine du logiciel</span></h2>
+                <p><span class="post-it__phrase">En 1984, Apple lance le Macintosh, un ordinateur que l’on pilote à la souris.</span> <span class="post-it__phrase">Deux logiciels s’y trouvent d’office: MacWrite, pour écrire, et MacPaint, pour dessiner.</span> <span class="post-it__phrase">MacDraw, qui permet d’assembler des formes et du texte, sort la même année.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="104.8">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">Dans un premier temps, ces quelques programmes suffisent à la plupart des gens.</span> <span class="post-it__phrase">Apple, qui connaît déjà un certain succès commercial à ce moment, décide de délaisser en partie les logiciels.</span> <span class="post-it__phrase">Ce laxisme finit par rattraper la marque à la pomme.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="128.7">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">Les utilisateurs se plaignent de l’absence de mises à jour, et les développeurs de l’entreprise, de leur côté, se plaignent de toute mise à jour possible, envisagée.</span> <span class="post-it__phrase">Pris de court, Apple conclut que la seule solution est de créer une entreprise annexe afin de diviser ses domaines d’expertise.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="157.5">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">La filiale Claris naît en 1987.</span> <span class="post-it__phrase">Son objectif est de reprendre la gestion et le développement des logiciels, ce qui permet à Apple de se concentrer sur le matériel de ses machines et sur leur système d’exploitation.</span></p>
+              </div>
+            </article>
+            </div>
+          </div>
+        </article>
+        <article class="chapters__chapter chapters__chapter--left" id="chapitre-3" data-chapter="3" data-audio-start="190.4" data-speech-end="281.7" aria-label="Chapitre 3">
+          <div class="chapters__posts">
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="190.4">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <h2 class="post-it__title post-it__title--wrap"><span class="post-it__phrase">Les prédécesseurs de ClarisImpact</span></h2>
+                <h3 class="post-it__subtitle"><span class="post-it__phrase">ClarisWorks</span></h3>
+                <p><span class="post-it__phrase">En 1990, Claris achète un programme écrit par deux anciens employés.</span> <span class="post-it__phrase">Dans une seule interface, le logiciel réunit – entre autres – un module de traitement de texte, un module de dessin, un module de peinture, et j’en passe.</span> <span class="post-it__phrase">Il sort en octobre 1991 sous le nom de ClarisWorks.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="226.2">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <h3 class="post-it__subtitle"><span class="post-it__phrase">ClarisDraw &amp; ClarisImpact</span></h3>
+                <p><span class="post-it__phrase">En août 1993, Claris annonce deux nouveaux logiciels, ClarisDraw et ClarisImpact.</span> <span class="post-it__phrase">ClarisDraw remplace MacDraw pour le dessin.</span> <span class="post-it__phrase">ClarisImpact s’adresse à des utilisateurs professionnels qui réalisent principalement des schémas, des diagrammes et des présentations – tout en pouvant également utiliser le logiciel de manière récréative.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="266.2">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">Pour résumer, ClarisImpact n’est ni un module de ClarisWorks, ni une nouvelle version de son module de dessin.</span></p>
+                <p class="post-it__punch"><span class="post-it__phrase">C’est un logiciel distinct.</span></p>
+              </div>
+            </article>
+            </div>
+          </div>
+        </article>
+        <article class="chapters__chapter chapters__chapter--right" id="chapitre-4" data-chapter="4" data-audio-start="283.0" data-speech-end="376.8" aria-label="Chapitre 4">
+          <div class="chapters__posts">
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="283.0">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <h2 class="post-it__title post-it__title--wrap"><span class="post-it__phrase">L’utilisation concrète de ClarisImpact</span></h2>
+                <p><span class="post-it__phrase">ClarisImpact distingue trois types de fichiers : le rapport, le dessin et la présentation.</span></p>
+                <p><span class="post-it__phrase">Le rapport fonctionne comme un traitement de texte, avec des colonnes et une mise en page qui rappelle un Microsoft Word actuel.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="307.2">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">Le dessin offre un espace de travail semblable à celui de Paint (Microsoft).</span> <span class="post-it__phrase">On y place des objets comme des formes géométriques, des images mais aussi des schémas auxquels on attribue des couleurs ou des textures, etc.</span></p>
+                <p><span class="post-it__phrase">La présentation consiste en une suite de diapositives bâties sur un modèle.</span> <span class="post-it__phrase">En vulgarisant, la base de son fonctionnement ressemble à celle d’un fichier Figma Slides.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="343.5">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">Au sein de chacun de ces fichiers, la création de graphiques divers est facilitée et encouragée, notamment à travers la reprise d’informations qui proviennent de bases de données.</span></p>
+                <p><span class="post-it__phrase">En conclusion, les types de documents visés par le logiciel sont principalement: des rapports imprimés, des diapositives ou des transparents, et des présentations au beamer.</span></p>
+              </div>
+            </article>
+            </div>
+          </div>
+        </article>
+        <article class="chapters__chapter chapters__chapter--left" id="chapitre-5" data-chapter="5" data-audio-start="386.5" data-speech-end="483.7" data-narration-stop aria-label="Chapitre 5">
+          <div class="chapters__posts">
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="386.5">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <h2 class="post-it__title"><span class="post-it__phrase">L’impact</span></h2>
+                <p><span class="post-it__phrase">La force de ClarisImpact réside en sa qualité multidisciplinaire.</span> <span class="post-it__phrase">J’ai fait le choix de ne pas trop m’attarder sur ses fonctions moins ludiques, plus mathématiques.</span> <span class="post-it__phrase">La facilité avec laquelle ce logiciel me permet de basculer d’un document bureaucratique à l’exploration de sa gamme de bibliothèques d’images me fascine.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="421.1">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">Si l’on prend ma personne, bien sûr que ClarisImpact m’a été pratique dans le cadre professionnel.</span> <span class="post-it__phrase">Cependant, il m’a surtout servi à exprimer une facette plus créative en tant que grand-père.</span></p>
+                <p><span class="post-it__phrase">Au fil du temps, pour chacun de leurs anniversaires, j’ai créé une illustration à thème afin de l’offrir à mes petits-enfants.</span></p>
+              </div>
+            </article>
+            </div>
+            <div class="chapters__pin" data-postit-pin>
+            <article class="post-it chapters__post" data-gsap-reveal data-cue="454.8">
+              <div class="post-it__bar">
+                <button class="post-it__quit" type="button">
+                  <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
+                  <span class="visually-hidden">Fermer</span>
+                </button>
+              </div>
+              <div class="post-it__txt">
+                <p><span class="post-it__phrase">Quel était le plaisir qui me traversait lorsque l’un d’entre eux me demandait de lui montrer les coulisses de ces créations.</span></p>
+                <p class="post-it__punch"><span class="post-it__phrase">Sans le savoir, j’ai transmis mon intérêt pour l’image à celles et ceux qui me succèderont.</span> <span class="post-it__phrase">J’ai su leur transmettre l’expression de ma sensibilité.</span></p>
+              </div>
+            </article>
+            </div>
+          </div>
+        </article>
+      </section>
     </main>
     </div>
     </div>

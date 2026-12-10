@@ -55,6 +55,21 @@
   white-space: nowrap;
 }
 
+// Titre trop long pour une ligne (chapitres 3 et 4) : retour à la ligne
+.post-it__title--wrap {
+  white-space: normal;
+  line-height: 1.1;
+}
+
+// Sous-titre (chapitre 3 : ClarisWorks, ClarisDraw & ClarisImpact)
+.post-it__subtitle {
+  margin-bottom: 4px;
+  font-family: $font-title;
+  font-weight: normal;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
 // Phrase du récit, synchronisée avec la voix de Nonno (js/narration-audio.js).
 // Sans lecture audio : texte normal. Pendant la narration (body.is-narrating) :
 // phrases à venir invisibles (place gardée), apparition en fondu un peu avant

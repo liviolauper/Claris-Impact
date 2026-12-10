@@ -179,15 +179,13 @@ function pixelTransition(section, { start, regionTop, reveal, reduceMotion }) {
 // Bords : top = fin du récit nette (début de A), bottom = .secondary nette,
 // émulateur centré dans l'écran (fin de B).
 // Zone active = [top − marge, bottom + max(marge, after)].
-//  - Descente dans la zone → trajet automatique vers bottom. Descente
-//    au-delà de bottom (reste de .secondary sous l'écran) → retour doux à
-//    bottom : l'émulateur reste centré.
-//  - Montée dans la zone, après `top` → trajet automatique vers top.
+//  - Descente dans la zone, avant bottom → trajet automatique vers bottom.
+//    Descente au-delà de bottom → libre : la page continue (chapitres 2 à 5).
+//  - Montée depuis le dessous de bottom → retour doux à bottom (émulateur
+//    centré). Montée entre top et bottom → trajet automatique vers top.
 // Pendant le trajet : molette / tactile / clavier bloqués ; molette dans
 // l'autre sens = demi-tour. Bornes reprises des deux épinglages : elles
 // suivent leurs recalculs (hauteurs des sections libres).
-// NB : tant que rien ne suit .secondary, c'est la fin de la page. Pour un
-// chapitre suivant, il faudra laisser passer la descente au-delà de bottom.
 function createMagnet(trigger, outTrigger, inTrigger, after = () => 0) {
   const margin = () => window.innerHeight * MAGNET_MARGIN;
   const top = () => outTrigger.start;
@@ -247,9 +245,15 @@ function createMagnet(trigger, outTrigger, inTrigger, after = () => 0) {
       // Défilement piloté par la narration (boutons de la ctrl-bar) : laisser faire
       if (document.body.classList.contains("is-autoscrolling")) return;
       if (Math.abs(moved) < 2) return; // pas de vrai mouvement du visiteur
-      // Vers le bas : rejoindre bottom, par-dessus ou par-dessous
-      if (moved > 0 && Math.abs(y - bottom()) > 1) travel(1);
-      else if (moved < 0 && y > top() + 1) travel(-1);
+      // Vers le bas avant l'émulateur : le rejoindre. Après lui : sortie
+      // libre vers la suite de la page (chapitres 2 à 5).
+      if (moved > 0) {
+        if (y < bottom() - 1) travel(1);
+      }
+      // Vers le haut depuis la suite : revenir se poser sur l'émulateur ;
+      // depuis l'émulateur ou la transition : remonter au récit.
+      else if (y > bottom() + 1) travel(1);
+      else if (y > top() + 1) travel(-1);
     },
   });
 

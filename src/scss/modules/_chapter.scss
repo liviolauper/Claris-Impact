@@ -99,3 +99,46 @@
   @include sys7-pixel-btn;
   @include sys7-pixel-btn-default;
 }
+
+// section:chapters — chapitres 2 à 5, une sous-section par chapitre.
+// Même fond que .primary, répété à sa taille d'origine (section très haute).
+.chapters {
+  padding: 50vh 16px 100vh; // bas : de quoi épingler le dernier post-it
+  background: url("../assets/img/neo-sys:bg.webp") center top / 1840px auto repeat;
+}
+
+.chapters__chapter + .chapters__chapter {
+  margin-top: 264px;
+}
+
+.chapters__posts {
+  display: flex;
+  flex-direction: column;
+}
+
+.chapters__pin + .chapters__pin .chapters__post {
+  margin-top: 138px;
+}
+
+// Côtés alternés, en miroir des positions du chapitre 1 (post-its à
+// 504 px puis 700 px du centre, en zigzag) : --left = plutôt à gauche,
+// --right = plutôt à droite.
+.chapters__chapter--left {
+  .chapters__pin:nth-child(odd) .chapters__post {
+    margin-left: max(0px, calc(50% - 504px));
+  }
+
+  .chapters__pin:nth-child(even) .chapters__post {
+    margin-left: max(0px, calc(50% - 700px));
+  }
+}
+
+.chapters__chapter--right {
+  .chapters__pin:nth-child(odd) .chapters__post {
+    margin-left: min(calc(100% - #{$postit-w}), calc(50% + 504px - #{$postit-w}));
+  }
+
+  .chapters__pin:nth-child(even) .chapters__post {
+    margin-left: min(calc(100% - #{$postit-w}), calc(50% + 700px - #{$postit-w}));
+  }
+}

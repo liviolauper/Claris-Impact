@@ -45,35 +45,37 @@
 }
 
 // ── Bouton pixel ───────────────────────────────────────────────────────
-// Bouton System 7 dessiné pixel par pixel : coins en escalier, police
-// Chicago Kare sans lissage. $sys7-px = taille d'un pixel System 7
-// (2px : double de l'écran d'origine, net sur tous les écrans).
-$sys7-px: 2px;
+// Mêmes contours que sys7-btn + sys7-btn-default (bouton « Activer le son ») :
+// bord 2 px, coins de 8 px, écart blanc 2 px, anneau 3 px (coins de 13 px).
+// Dessinés pixel par pixel, sans lissage (courbes en escalier), dans des
+// images SVG découpées en 9 (border-image). Police Chicago Kare sans lissage.
 
-// Cadre du bouton (7×7 pixels, coins de 3) : bord noir, fond blanc ou noir
+// Cadre du bouton (17×17 px, coins de 8) : bord noir, fond blanc ou noir
 @function sys7-btn-sprite($fill) {
-  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='#{$fill}' d='M2 1h3v5H2zM1 2h5v3H1z'/%3E%3Cpath d='M2 0h3v1H2zM2 6h3v1H2zM0 2h1v3H0zM6 2h1v3H6zM1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1zM5 5h1v1H5z'/%3E%3C/svg%3E");
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' shape-rendering='crispEdges'%3E%3Cpath fill='#{$fill}' d='M6 2h5v1H6zM4 3h9v1H4zM3 4h11v1H3zM3 5h11v1H3zM2 6h13v1H2zM2 7h13v1H2zM2 8h13v1H2zM2 9h13v1H2zM2 10h13v1H2zM3 11h11v1H3zM3 12h11v1H3zM4 13h9v1H4zM6 14h5v1H6z'/%3E%3Cpath d='M5 0h7v1H5zM3 1h11v1H3zM2 2h4v1H2zM11 2h4v1H11zM1 3h3v1H1zM13 3h3v1H13zM1 4h2v1H1zM14 4h2v1H14zM0 5h3v1H0zM14 5h3v1H14zM0 6h2v1H0zM15 6h2v1H15zM0 7h2v1H0zM15 7h2v1H15zM0 8h2v1H0zM15 8h2v1H15zM0 9h2v1H0zM15 9h2v1H15zM0 10h2v1H0zM15 10h2v1H15zM0 11h3v1H0zM14 11h3v1H14zM1 12h2v1H1zM14 12h2v1H14zM1 13h3v1H1zM13 13h3v1H13zM2 14h4v1H2zM11 14h4v1H11zM3 15h11v1H3zM5 16h7v1H5z'/%3E%3C/svg%3E");
 }
 
-// Anneau du bouton par défaut (11×11 pixels, coins de 5) : 3 pixels
-// d'épaisseur, à 1 pixel du bouton
-$sys7-ring-sprite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h7v1H2zM1 1h9v1H1zM0 2h11v1H0zM0 3h3v5H0zM8 3h3v5H8zM0 8h11v1H0zM1 9h9v1H1zM2 10h7v1H2z'/%3E%3C/svg%3E");
+// Anneau du bouton par défaut (27×27 px, coins de 13) : 3 px d'épaisseur,
+// à 2 px du bouton ; écart rempli de blanc (comme dans la boîte d'alerte)
+$sys7-ring-sprite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M10 3h7v1H10zM8 4h11v1H8zM6 5h4v1H6zM17 5h4v1H17zM5 6h3v1H5zM19 6h3v1H19zM5 7h2v1H5zM20 7h2v1H20zM4 8h2v1H4zM21 8h2v1H21zM4 9h2v1H4zM21 9h2v1H21zM3 10h2v1H3zM22 10h2v1H22zM3 11h2v1H3zM22 11h2v1H22zM3 12h2v1H3zM22 12h2v1H22zM3 13h2v1H3zM22 13h2v1H22zM3 14h2v1H3zM22 14h2v1H22zM3 15h2v1H3zM22 15h2v1H22zM3 16h2v1H3zM22 16h2v1H22zM4 17h2v1H4zM21 17h2v1H21zM4 18h2v1H4zM21 18h2v1H21zM5 19h2v1H5zM20 19h2v1H20zM5 20h3v1H5zM19 20h3v1H19zM6 21h4v1H6zM17 21h4v1H17zM8 22h11v1H8zM10 23h7v1H10z'/%3E%3Cpath d='M9 0h9v1H9zM7 1h13v1H7zM5 2h17v1H5zM4 3h6v1H4zM17 3h6v1H17zM3 4h5v1H3zM19 4h5v1H19zM2 5h4v1H2zM21 5h4v1H21zM2 6h3v1H2zM22 6h3v1H22zM1 7h4v1H1zM22 7h4v1H22zM1 8h3v1H1zM23 8h3v1H23zM0 9h4v1H0zM23 9h4v1H23zM0 10h3v1H0zM24 10h3v1H24zM0 11h3v1H0zM24 11h3v1H24zM0 12h3v1H0zM24 12h3v1H24zM0 13h3v1H0zM24 13h3v1H24zM0 14h3v1H0zM24 14h3v1H24zM0 15h3v1H0zM24 15h3v1H24zM0 16h3v1H0zM24 16h3v1H24zM0 17h4v1H0zM23 17h4v1H23zM1 18h3v1H1zM23 18h3v1H23zM1 19h4v1H1zM22 19h4v1H22zM2 20h3v1H2zM22 20h3v1H22zM2 21h4v1H2zM21 21h4v1H21zM3 22h5v1H3zM19 22h5v1H19zM4 23h6v1H4zM17 23h6v1H17zM5 24h17v1H5zM7 25h13v1H7zM9 26h9v1H9z'/%3E%3C/svg%3E");
 
 @mixin sys7-pixel-btn {
   position: relative;
-  min-width: 58 * $sys7-px; // largeur standard d'un bouton System 7
-  padding: 0 (9 * $sys7-px);
+  min-width: 96px;
+  padding: 4px 16px;
   color: #000;
   font-family: $font-sys-pixel;
-  font-size: 12 * $sys7-px; // grille de Chicago Kare : 12 px
-  line-height: 14 * $sys7-px; // bouton de 20 pixels de haut en tout
+  font-size: 24px; // grille de Chicago Kare (12 px) × 2 : pixels nets
+  line-height: 28px;
   -webkit-font-smoothing: none; // pixels nets, sans lissage (macOS)
   font-smooth: never;
   background: none;
-  border: solid (3 * $sys7-px);
+  // Bord de 2 px (mise en page) ; l'image du cadre déborde vers l'intérieur
+  // sur 8 px pour dessiner les coins arrondis
+  border: 2px solid;
   border-image-source: sys7-btn-sprite(white);
-  border-image-slice: 3 fill;
-  border-image-width: 3 * $sys7-px;
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
   cursor: pointer;
 
   // Appui : bouton inversé (fond noir, texte blanc)
@@ -83,23 +85,23 @@ $sys7-ring-sprite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
   }
 
   &:focus-visible {
-    outline: $sys7-px dotted #000;
-    outline-offset: 6 * $sys7-px;
+    outline: 2px dotted #000;
+    outline-offset: 8px;
   }
 }
 
-// Bouton par défaut : anneau épais en escalier autour du bouton
+// Bouton par défaut : anneau en escalier, 2 px d'écart + 3 px d'anneau
 @mixin sys7-pixel-btn-default {
-  margin: 4 * $sys7-px;
+  margin: 5px;
 
   &::before {
     content: "";
     position: absolute;
-    inset: -7 * $sys7-px; // 3 (bord du bouton) + 1 (écart) + 3 (anneau)
-    border: solid (5 * $sys7-px);
+    inset: -7px; // 2 (bord du bouton) + 2 (écart) + 3 (anneau)
+    border: 13px solid;
     border-image-source: $sys7-ring-sprite;
-    border-image-slice: 5;
-    border-image-width: 5 * $sys7-px;
+    border-image-slice: 13;
+    border-image-width: 13px;
     pointer-events: none;
   }
 }

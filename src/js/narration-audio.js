@@ -61,17 +61,39 @@ export function initNarrationAudio() {
   const cards = [...document.querySelectorAll("[data-cue]")];
   const cueTime = (card) => parseFloat(card.dataset.cue);
 
-  const chapters = [...document.querySelectorAll("[data-chapter]")].map((el) => {
+  const chapterEls = [...document.querySelectorAll("[data-chapter]")];
+  const chapters = chapterEls.map((el, i) => {
     const secondary = el.querySelector(".secondary");
+    const time = () => parseFloat(el.dataset.audioStart) || 0;
     return {
-      time: () => parseFloat(el.dataset.audioStart) || 0,
+      el,
+      time,
+      end: () =>
+        parseFloat(el.dataset.speechEnd) ||
+        parseFloat(chapterEls[i + 1]?.dataset.audioStart) ||
+        audio.duration ||
+        Infinity,
+      stops: () => el.hasAttribute("data-narration-stop"),
       target: () => Math.max(0, pageTop(el)),
+      firstCard: el.querySelector("[data-cue]"),
       exercise: () =>
-        ScrollTrigger.getAll().find((t) => t.pin === secondary)?.end ??
-        (secondary ? pageTop(secondary) : pageTop(el)),
+        secondary
+          ? ScrollTrigger.getAll().find((t) => t.pin === secondary)?.end ?? pageTop(secondary)
+          : null,
     };
   });
-  if (!chapters.length) chapters.push({ time: () => 0, target: () => 0, exercise: () => 0 });
+  if (!chapters.length) {
+    chapters.push({
+      el: null,
+      time: () => 0,
+      end: () => audio.duration || Infinity,
+      stops: () => false,
+      target: () => 0,
+      firstCard: cards[0] ?? null,
+      exercise: () => null,
+    });
+  }
+  const chapterOf = (el) => chapters.find((chapter) => chapter.el?.contains(el)) ?? chapters[0];
 
   const cues = [
     ...chapters.map((chapter) => ({ time: chapter.time, target: chapter.target })),
@@ -87,7 +109,6 @@ export function initNarrationAudio() {
     return Number.isNaN(value) ? PHRASE_LEAD : value;
   };
 
-  const speechEnd = () => parseFloat(audio.dataset.speechEnd) || audio.duration || 0;
   const explicitTime = (phrase) =>
     phrase.el.dataset.phrase ? parseFloat(phrase.el.dataset.phrase) : null;
 
@@ -96,7 +117,8 @@ export function initNarrationAudio() {
     if (times) return times;
     times = cards.flatMap((card, c) => {
       const list = phrases.filter((phrase) => phrase.card === card);
-      const end = c + 1 < cards.length ? cueTime(cards[c + 1]) : speechEnd();
+      const next = cards[c + 1];
+      const end = next && chapterOf(next) === chapterOf(card) ? cueTime(next) : chapterOf(card).end();
       const anchors = list.map((phrase, i) => explicitTime(phrase) ?? (i === 0 ? cueTime(card) : null));
       return interpolate(
         list.map((phrase) => phrase.el.textContent.trim().length),
@@ -121,7 +143,10 @@ export function initNarrationAudio() {
 
   const setNarrating = (on) => document.body.classList.toggle("is-narrating", on);
 
-  const atStop = () => audio.currentTime >= parseFloat(audio.dataset.speechEnd) - 0.05;
+  const atStop = () => {
+    const chapter = chapters[chapterAtTime(audio.currentTime)];
+    return chapter.stops() && audio.currentTime >= chapter.end() - 0.05;
+  };
   const checkStop = () => {
     if (audio.paused || !atStop()) return;
     follow = false;
@@ -171,18 +196,22 @@ export function initNarrationAudio() {
 
   const scrollToCue = (index) => scrollToY(cues[index].target());
 
-  const jump = (time, y) => {
+  const jump = (time, y = null) => {
     pausedAt = null;
     audio.currentTime = time;
     current = cueAtTime(time);
-    follow = !audio.paused;
-    scrollToY(y);
+    follow = !audio.paused && !unlocking;
+    if (unlocking) keepUnlockTime = true;
+    scrollToY(y ?? cues[current].target());
     renderPhrases();
   };
 
-  const goToChapter = (index) => jump(chapters[index].time(), chapters[index].target());
+  const goToChapter = (index) => jump(chapters[index].time());
 
-  const atExercise = (index) => getScroll() >= chapters[index].exercise() - 2;
+  const atExercise = (index) => {
+    const exercise = chapters[index].exercise();
+    return exercise !== null && getScroll() >= exercise - 2;
+  };
 
   audio.addEventListener("loadedmetadata", () => (times = null));
 
@@ -206,11 +235,20 @@ export function initNarrationAudio() {
       scrollToCue(current);
     }
     pausedAt = null;
-    return audio.play().catch(() => {
+    return playAudio();
+  };
+
+  const playAudio = () =>
+    audio.play().catch(() => {
       if (audio.muted) return;
       setMuted(true);
       return audio.play().catch(() => {});
     });
+
+  const startAt = (time) => {
+    jump(time);
+    follow = true;
+    playAudio();
   };
 
   playButton?.addEventListener("click", () => {
@@ -229,9 +267,17 @@ export function initNarrationAudio() {
 
   nextButton?.addEventListener("click", () => {
     const index = chapterAtTime(audio.currentTime);
-    if (index + 1 < chapters.length) goToChapter(index + 1);
-    else if (!atExercise(index)) jump(speechEnd(), chapters[index].exercise());
+    const exercise = chapters[index].exercise();
+    if (exercise !== null && !atExercise(index)) jump(chapters[index].end(), exercise);
+    else if (index + 1 < chapters.length) goToChapter(index + 1);
   });
+
+  document.querySelectorAll("[data-skip-exercise]").forEach((skip) =>
+    skip.addEventListener("click", () => {
+      const next = chapters[chapters.indexOf(chapterOf(skip)) + 1];
+      if (next) startAt(next.time());
+    })
+  );
 
   const emuFrames = [...document.querySelectorAll(".emu__frame")];
   const syncEmu = (frame) =>
@@ -248,15 +294,18 @@ export function initNarrationAudio() {
   soundButton?.addEventListener("click", () => setMuted(!audio.muted));
 
   let hasPlayed = false;
-  let autoStarted = false;
   let graceUntil = 0;
   let unlocking = false;
-  const firstTarget = () => (cards.length ? cueTarget(cards[0]) : Infinity);
-  const reachedFirst = () => getScroll() >= firstTarget() - 2;
+  let keepUnlockTime = false;
+  const reachedFirst = () =>
+    chapters[0].firstCard !== null && getScroll() >= cueTarget(chapters[0].firstCard) - 2;
 
-  const autoStart = () => {
-    if (autoStarted || hasPlayed || tween || !answered || !audio.paused || !cards.length) return;
-    autoStarted = true;
+  const autoStart = (index) => {
+    if (tween || !answered || !audio.paused || !chapters[index].firstCard) return;
+    const fresh = !hasPlayed && index === 0;
+    const resume = hasPlayed && atStop() && index === chapterAtTime(audio.currentTime) + 1;
+    if (!fresh && !resume) return;
+    if (resume) audio.currentTime = chapters[index].time();
     graceUntil = performance.now() + AUTO_START_GRACE;
     const wasUnlocking = unlocking;
     unlocking = false;
@@ -280,7 +329,7 @@ export function initNarrationAudio() {
     answered = true;
     setMuted(!soundOn);
     dialog.close();
-    if (reachedFirst()) autoStart();
+    if (reachedFirst()) autoStart(0);
     else if (soundOn) unlock();
   };
 
@@ -295,7 +344,10 @@ export function initNarrationAudio() {
     dialog.showModal();
   }
 
-  if (cards.length) ScrollTrigger.create({ start: firstTarget, onEnter: autoStart });
+  chapters.forEach((chapter, index) => {
+    if (!chapter.firstCard) return;
+    ScrollTrigger.create({ start: () => cueTarget(chapter.firstCard), onEnter: () => autoStart(index) });
+  });
 
   const tick = () => {
     renderPhrases();
@@ -318,7 +370,8 @@ export function initNarrationAudio() {
   audio.addEventListener("pause", () => {
     if (unlocking) {
       unlocking = false;
-      audio.currentTime = 0;
+      if (!keepUnlockTime) audio.currentTime = 0;
+      keepUnlockTime = false;
       return;
     }
     setPlayState(false);

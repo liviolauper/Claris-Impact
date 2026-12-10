@@ -61,6 +61,28 @@ const narration = initNarrationAudio();
 // Outil de relevé des temps des phrases : seulement avec tst.html?releve
 if (new URLSearchParams(window.location.search).has("releve")) initReleve(narration);
 
+// Ordre de calcul des ScrollTrigger = ordre des épinglages dans la page.
+// Chaque épinglage ajoute de la hauteur : tout ce qui est plus bas doit être
+// calculé après lui. Sans ce tri, les post-its des chapitres 2 à 5 (créés
+// avant la transition, mais placés après) ignoraient sa hauteur.
+// Épinglages d'abord, du haut vers le bas ; le reste ensuite (n'ajoute rien).
+// Épinglage contenu dans un autre (post-its du chapitre 1 dans .primary) :
+// l'intérieur d'abord, sa hauteur compte dans celle du contenant.
+// GSAP retrie à chaque recalcul selon refreshPriority : l'ordre est donc
+// inscrit là (plus haut dans la page = priorité plus forte, autres = 0).
+const pageOrder = (a, b) => {
+  if (a === b) return 0;
+  if (a.contains(b)) return 1;
+  if (b.contains(a)) return -1;
+  return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+};
+const pins = ScrollTrigger.getAll()
+  .filter((t) => t.pin)
+  .sort((a, b) => pageOrder(a.pin, b.pin));
+pins.forEach((t, i) => (t.refreshPriority = t.vars.refreshPriority = pins.length - i));
+ScrollTrigger.sort();
+ScrollTrigger.refresh();
+
 
 
 
