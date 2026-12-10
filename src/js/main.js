@@ -58,7 +58,7 @@ initTransitionToCIEx();
 
 const narration = initNarrationAudio();
 
-// Outil de relevé des temps des phrases : seulement avec tst.html?releve
+// Outil de relevé des temps des phrases : seulement avec index.html?releve
 if (new URLSearchParams(window.location.search).has("releve")) initReleve(narration);
 
 // Ordre de calcul des ScrollTrigger = ordre des épinglages dans la page.

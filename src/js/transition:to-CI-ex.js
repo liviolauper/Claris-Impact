@@ -152,7 +152,7 @@ function pixelTransition(section, { start, regionTop, reveal, reduceMotion }) {
     start,
     end: () => `+=${window.innerHeight * DISTANCE}`,
     pin: true,
-    // Parent [data-pin-spacer] (voir tst.html) : pin-spacer déjà en place,
+    // Parent [data-pin-spacer] (voir index.html) : pin-spacer déjà en place,
     // ScrollTrigger ne déplace pas la section dans le DOM. Indispensable si
     // elle contient une iframe (sinon rechargement + erreur, scroll bloqué).
     pinSpacer: section.parentElement.matches("[data-pin-spacer]") ? section.parentElement : undefined,
