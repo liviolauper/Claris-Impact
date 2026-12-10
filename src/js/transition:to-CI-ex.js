@@ -16,7 +16,9 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 //
 // B. ENTRÉE de .secondary (effet inverse)
 //    1. .secondary monte entièrement noire : le noir continue sans coupure.
-//    2. Son haut touche le haut de l'écran : .secondary est épinglée.
+//    2. Le centre de l'émulateur atteint le centre vertical de l'écran :
+//       .secondary est épinglée (émulateur centré, quelle que soit la
+//       hauteur de l'écran ou de la section).
 //    3. Pendant DISTANCE hauteurs d'écran, elle se dépixellise par paliers
 //       et s'éclaircit jusqu'à l'image nette (émulateur visible).
 //
@@ -53,6 +55,8 @@ const MAGNET_MARGIN = 0.35;
 // cours de route) : durée au prorata, jamais moins de MAGNET_MIN_DURATION.
 const MAGNET_FULL_DURATION = 4.5;
 const MAGNET_MIN_DURATION = 0.8;
+// Durée (s) du retour au centrage de l'émulateur après un scroll trop bas
+const MAGNET_SETTLE_DURATION = 0.5;
 const MAGNET_EASE = "sine.inOut";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -172,14 +176,19 @@ function pixelTransition(section, { start, regionTop, reveal, reduceMotion }) {
 }
 
 // C. AIMANT
-// Bords : top = fin du récit nette (début de A), bottom = .secondary nette
-// (fin de B). Zone active = [top − marge, bottom + marge].
-//  - Descente dans la zone, avant `bottom` → trajet automatique vers bottom.
+// Bords : top = fin du récit nette (début de A), bottom = .secondary nette,
+// émulateur centré dans l'écran (fin de B).
+// Zone active = [top − marge, bottom + max(marge, after)].
+//  - Descente dans la zone → trajet automatique vers bottom. Descente
+//    au-delà de bottom (reste de .secondary sous l'écran) → retour doux à
+//    bottom : l'émulateur reste centré.
 //  - Montée dans la zone, après `top` → trajet automatique vers top.
 // Pendant le trajet : molette / tactile / clavier bloqués ; molette dans
 // l'autre sens = demi-tour. Bornes reprises des deux épinglages : elles
 // suivent leurs recalculs (hauteurs des sections libres).
-function createMagnet(trigger, outTrigger, inTrigger) {
+// NB : tant que rien ne suit .secondary, c'est la fin de la page. Pour un
+// chapitre suivant, il faudra laisser passer la descente au-delà de bottom.
+function createMagnet(trigger, outTrigger, inTrigger, after = () => 0) {
   const margin = () => window.innerHeight * MAGNET_MARGIN;
   const top = () => outTrigger.start;
   const bottom = () => inTrigger.end;
@@ -204,11 +213,15 @@ function createMagnet(trigger, outTrigger, inTrigger) {
     const proxy = { y: from };
     tween = gsap.to(proxy, {
       y: target,
-      // Part du trajet complet (bout de zone → bout opposé) restant à parcourir
-      duration: Math.max(
-        MAGNET_MIN_DURATION,
-        (MAGNET_FULL_DURATION * distance) / (bottom() - top() + margin())
-      ),
+      // Retour au centrage depuis le bas : court. Sinon : part du trajet
+      // complet (bout de zone → bout opposé) restant à parcourir.
+      duration:
+        from > target
+          ? MAGNET_SETTLE_DURATION
+          : Math.max(
+              MAGNET_MIN_DURATION,
+              (MAGNET_FULL_DURATION * distance) / (bottom() - top() + margin())
+            ),
       ease: MAGNET_EASE,
       onUpdate: () => setScroll(proxy.y),
       onComplete: () => {
@@ -221,11 +234,12 @@ function createMagnet(trigger, outTrigger, inTrigger) {
   const zone = ScrollTrigger.create({
     trigger,
     start: () => top() - margin(),
-    end: () => bottom() + margin(),
+    end: () => bottom() + Math.max(margin(), after() + 2),
     onUpdate: (self) => {
       if (tween) return; // trajet en cours
       const y = self.scroll();
-      if (self.direction > 0 && y < bottom() - 1) travel(1);
+      // Vers le bas : rejoindre bottom, par-dessus ou par-dessous
+      if (self.direction > 0 && Math.abs(y - bottom()) > 1) travel(1);
       else if (self.direction < 0 && y > top() + 1) travel(-1);
     },
   });
@@ -280,17 +294,28 @@ export function initTransitionToCIEx() {
           reduceMotion,
         });
 
-        // B. Entrée : haut de .secondary au haut de l'écran ;
-        //    partie visible = première hauteur d'écran de .secondary
+        // B. Entrée : épinglée quand le centre de l'émulateur est au centre
+        //    vertical de l'écran ; partie visible = une hauteur d'écran
+        //    centrée sur l'émulateur. Recalculé à chaque refresh : suit les
+        //    changements de hauteur, de bordures, de marges de .secondary.
+        const emu = secondary.querySelector(".secondary__emu") ?? secondary;
+        const emuCenter = () => {
+          const box = emu.getBoundingClientRect();
+          return box.top + box.height / 2 - secondary.getBoundingClientRect().top;
+        };
         const into = pixelTransition(secondary, {
-          start: "top top",
-          regionTop: () => 0,
+          // Haut de la section + (centre émulateur − demi-écran) au haut de l'écran
+          start: () => `top+=${emuCenter() - window.innerHeight / 2} top`,
+          regionTop: (_, height) => emuCenter() - height / 2,
           reveal: true,
           reduceMotion,
         });
 
         // C. Aimant. Mouvement réduit : pas d'aimant (défilement animé).
-        const magnet = reduceMotion ? null : createMagnet(primary, out.trigger, into.trigger);
+        //    `after` : partie de .secondary sous l'écran une fois l'émulateur
+        //    centré (scroll possible au-delà du centrage, à annuler).
+        const after = () => Math.max(0, secondary.offsetHeight - emuCenter() - window.innerHeight / 2);
+        const magnet = reduceMotion ? null : createMagnet(primary, out.trigger, into.trigger, after);
 
         // Réglage « Réduire les animations » changé : nettoyer
         return () => {
