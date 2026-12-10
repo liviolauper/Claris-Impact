@@ -56,15 +56,22 @@
       <article class="chapter" id="chapitre-1" data-chapter="1">
         <!-- section:primary — scrollytelling + récit audio, DA néo-System 7 -->
         <section class="primary" aria-label="Chapitre 1 : récit">
-          <h1 class="hero-title">
-            <img class="hero-title__claris" src="assets/img/logo-claris.svg" width="152.58" height="48.372" alt="Claris" />
-            <span class="hero-title__apostrophe">
-              <img src="assets/img/logo-apostrophe.svg" width="50" height="50" alt="'" />
-            </span>
-            <img class="hero-title__impact" src="assets/img/logo-impact.svg" width="295.872" height="70.944" alt="Impact" />
-          </h1>
+          <!-- Zone du titre : au moins un écran au chargement (voir _chapter.scss) -->
+          <div class="primary__hero">
+            <h1 class="hero-title">
+              <img class="hero-title__claris" src="assets/img/logo-claris.svg" width="152.58" height="48.372" alt="Claris" />
+              <span class="hero-title__apostrophe">
+                <img src="assets/img/logo-apostrophe.svg" width="50" height="50" alt="'" />
+              </span>
+              <img class="hero-title__impact" src="assets/img/logo-impact.svg" width="295.872" height="70.944" alt="Impact" />
+            </h1>
+          </div>
 
           <div class="primary__posts">
+            <!-- [data-postit-pin] : enveloppe épinglée (sticky) par js/narration-POSTIT.js.
+                 On épingle l'enveloppe, pas le post-it : l'épinglage et l'apparition
+                 utilisent tous deux transform, ils se gêneraient sur le même élément. -->
+            <div class="primary__pin" data-postit-pin>
             <article class="post-it primary__post primary__post--1" data-gsap-reveal>
               <div class="post-it__bar">
                 <button class="post-it__quit" type="button">
@@ -78,6 +85,7 @@
                 <p>Polyvalent, il permet avant tout de montrer, de partager des idées.</p>
               </div>
             </article>
+            </div>
 
             <article class="post-it primary__post primary__post--2">
               <div class="post-it__bar">

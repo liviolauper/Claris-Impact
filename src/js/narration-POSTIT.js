@@ -41,6 +41,27 @@ function revealPostIt(card) {
   );
 }
 
+const STICKY_DISTANCE = 1;
+
+function pinPostIt(pin) {
+  const card = pin.querySelector(".post-it");
+  if (!card) return;
+
+  const cardTop = () => card.getBoundingClientRect().top - gsap.getProperty(card, "y");
+  const offset = () => cardTop() - pin.getBoundingClientRect().top;
+
+  ScrollTrigger.create({
+    trigger: pin,
+    start: () => `top+=${offset() + card.offsetHeight / 2} center`,
+    end: () => `+=${window.innerHeight * STICKY_DISTANCE}`,
+    pin: true,
+    pinSpacing: true,
+    refreshPriority: 1,
+    invalidateOnRefresh: true,
+  });
+}
+
 export function initPostIts() {
   document.querySelectorAll(".post-it[data-gsap-reveal]").forEach(revealPostIt);
+  document.querySelectorAll("[data-postit-pin]").forEach(pinPostIt);
 }

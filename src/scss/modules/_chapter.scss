@@ -16,6 +16,12 @@
   background: url("../assets/img/neo-sys:bg.webp") center top / cover no-repeat;
 }
 
+// Zone du titre : avec le padding-top de .primary (182 px), occupe au moins
+// tout le premier écran. Les post-its commencent sous la ligne de flottaison.
+.primary__hero {
+  min-height: calc(100vh - 182px);
+}
+
 .primary__posts {
   display: flex;
   flex-direction: column;
