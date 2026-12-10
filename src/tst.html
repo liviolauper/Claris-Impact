@@ -42,8 +42,10 @@
           <span class="visually-hidden">Son activé / coupé</span>
         </button>
       </div>
-      <!-- Narration principale (NarPrin) : src à renseigner -->
-      <audio class="ctrl-bar__audio" preload="none"></audio>
+      <!-- Narration principale (NarPrin), chapitre 1 : version compressée (AAC, ~0,9 Mo)
+           de 00-CHAP-1.wav. Pilotée par js/narration-audio.js : les post-its marqués
+           data-cue apparaissent (défilement automatique) au temps indiqué, en secondes. -->
+      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAP-1.m4a" preload="auto"></audio>
     </aside>
 
     <!-- [ScrollSmoother] enveloppes du défilement lissé (voir main.js).
@@ -72,7 +74,9 @@
                  On épingle l'enveloppe, pas le post-it : l'épinglage et l'apparition
                  utilisent tous deux transform, ils se gêneraient sur le même élément. -->
             <div class="primary__pin" data-postit-pin>
-            <article class="post-it primary__post primary__post--1" data-gsap-reveal>
+            <!-- data-cue : temps (s) de 00-CHAP-1 où Nonno commence ce post-it.
+                 Valeurs ESTIMÉES d'après les pauses de la voix : à vérifier à l'oreille. -->
+            <article class="post-it primary__post primary__post--1" data-gsap-reveal data-cue="1.9">
               <div class="post-it__bar">
                 <button class="post-it__quit" type="button">
                   <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
@@ -88,7 +92,7 @@
             </div>
 
             <div class="primary__pin" data-postit-pin>
-            <article class="post-it primary__post primary__post--2" data-gsap-reveal>
+            <article class="post-it primary__post primary__post--2" data-gsap-reveal data-cue="16.1">
               <div class="post-it__bar">
                 <button class="post-it__quit" type="button">
                   <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
