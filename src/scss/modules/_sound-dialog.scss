@@ -1,19 +1,10 @@
-// Message de chargement : activer le son ? (alerte façon System 7)
+// Message de chargement : activer le son ? (alerte façon System 7, voir _sys7.scss)
 // Ouvert par js/narration-audio.js ; les navigateurs bloquent le son tant
 // que le visiteur n'a pas cliqué dans la page.
 .sound-dialog {
+  @include sys7-alert;
   margin: auto; // centrage (la remise à zéro de _base.scss l'annule)
   max-width: min(440px, calc(100% - 32px));
-  padding: 20px 24px;
-  background: $nav-bg;
-  color: #000;
-  font-family: $font-sys;
-  font-size: 16px;
-  // Double cadre des alertes System 7
-  border: 2px solid #000;
-  box-shadow:
-    0 0 0 3px $nav-bg,
-    0 0 0 5px #000;
 
   &::backdrop {
     background: rgb(0 0 0 / 0.5);
@@ -38,29 +29,9 @@ html:has(.sound-dialog[open]) {
 }
 
 .sound-dialog__btn {
-  min-width: 96px;
-  padding: 4px 16px;
-  background: $nav-bg;
-  color: #000;
-  font: inherit;
-  border: 2px solid #000;
-  border-radius: 8px;
-  cursor: pointer;
-
-  &:active {
-    background: #000;
-    color: $nav-bg;
-  }
-
-  &:focus-visible {
-    outline: 2px dotted #000;
-    outline-offset: 6px;
-  }
+  @include sys7-btn;
 }
 
-// Bouton par défaut : anneau épais, comme dans System 7
 .sound-dialog__btn--default {
-  box-shadow:
-    0 0 0 2px $nav-bg,
-    0 0 0 5px #000;
+  @include sys7-btn-default;
 }

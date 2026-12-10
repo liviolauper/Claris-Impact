@@ -1,0 +1,45 @@
+// Composants System 7 partagés : cadre d'alerte et boutons.
+// Utilisés par le message du son (modules/_sound-dialog.scss) et par
+// « Passer l'exercice » (modules/_chapter.scss).
+
+// Cadre d'alerte : fond blanc, double cadre noir
+@mixin sys7-alert {
+  padding: 20px 24px;
+  background: $nav-bg;
+  color: #000;
+  font-family: $font-sys;
+  font-size: 16px;
+  border: 2px solid #000;
+  box-shadow:
+    0 0 0 3px $nav-bg,
+    0 0 0 5px #000;
+}
+
+// Bouton à coins arrondis, inversé quand on appuie
+@mixin sys7-btn {
+  min-width: 96px;
+  padding: 4px 16px;
+  background: $nav-bg;
+  color: #000;
+  font: inherit;
+  border: 2px solid #000;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:active {
+    background: #000;
+    color: $nav-bg;
+  }
+
+  &:focus-visible {
+    outline: 2px dotted #000;
+    outline-offset: 6px;
+  }
+}
+
+// Bouton par défaut : anneau épais autour du bouton
+@mixin sys7-btn-default {
+  box-shadow:
+    0 0 0 2px $nav-bg,
+    0 0 0 5px #000;
+}

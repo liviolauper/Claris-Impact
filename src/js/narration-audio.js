@@ -255,7 +255,7 @@ export function initNarrationAudio() {
   const reachedFirst = () => getScroll() >= firstTarget() - 2;
 
   const autoStart = () => {
-    if (autoStarted || hasPlayed || !answered || !audio.paused || !cards.length) return;
+    if (autoStarted || hasPlayed || tween || !answered || !audio.paused || !cards.length) return;
     autoStarted = true;
     graceUntil = performance.now() + AUTO_START_GRACE;
     const wasUnlocking = unlocking;

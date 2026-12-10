@@ -85,3 +85,20 @@
   height: 600px;
   image-rendering: pixelated;
 }
+
+// « Passer l'exercice » : rangée de la largeur de l'émulateur, alerte calée à gauche
+.secondary__skip {
+  display: flex;
+  width: 800px;
+  max-width: 100%;
+  margin-top: 32px;
+}
+
+.skip-box {
+  @include sys7-alert;
+}
+
+.skip-box__btn {
+  @include sys7-btn;
+  @include sys7-btn-default;
+}
