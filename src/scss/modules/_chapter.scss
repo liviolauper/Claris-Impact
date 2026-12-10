@@ -39,6 +39,9 @@
   // Au moins un écran : épinglée en haut pendant la dépixellisation
   // (js/transition:to-CI-ex.js), elle doit couvrir tout l'écran
   min-height: 100vh;
+  // Pleine largeur : son pin-spacer (.secondary-pin) reçoit display: flex de
+  // ScrollTrigger, elle se réduirait sinon à la largeur de l'émulateur
+  width: 100%;
   padding: 100px 16px;
   background: url("../assets/img/ci-bg-pattern.png") 0 0 / 40px 40px repeat;
   image-rendering: pixelated;

@@ -100,7 +100,12 @@
              (pixellisation + fondu au noir : js/transition:to-CI-ex.js) -->
         <section class="inter" data-transition="primary-to-secondary" aria-hidden="true"></section>
 
-        <!-- section:secondary — exercice sur ClarisImpact 2.0 (émulateur plus tard) -->
+        <!-- section:secondary — exercice sur ClarisImpact 2.0
+             Enveloppe [data-pin-spacer] : sert de pin-spacer à l'épinglage de la
+             transition (js/transition:to-CI-ex.js). Sans elle, ScrollTrigger
+             déplacerait .secondary dans le DOM : l'iframe de l'émulateur se
+             rechargerait et le scroll planterait. Ne pas la retirer. -->
+        <div class="secondary-pin" data-pin-spacer>
         <section class="secondary" aria-label="Chapitre 1 : exercice">
           <div class="secondary__emu">
             <!-- Émulateur System 7.5.3 + ClarisImpact 2.0 (dossier emu/, comme emu.html).
@@ -119,6 +124,7 @@
             ></iframe>
           </div>
         </section>
+        </div>
       </article>
     </main>
     </div>

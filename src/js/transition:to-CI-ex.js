@@ -128,6 +128,10 @@ function pixelTransition(section, { start, regionTop, reveal, reduceMotion }) {
     start,
     end: () => `+=${window.innerHeight * DISTANCE}`,
     pin: true,
+    // Parent [data-pin-spacer] (voir tst.html) : pin-spacer déjà en place,
+    // ScrollTrigger ne déplace pas la section dans le DOM. Indispensable si
+    // elle contient une iframe (sinon rechargement + erreur, scroll bloqué).
+    pinSpacer: section.parentElement.matches("[data-pin-spacer]") ? section.parentElement : undefined,
     invalidateOnRefresh: true,
     onRefresh: (self) => {
       measure();
@@ -147,7 +151,9 @@ function pixelTransition(section, { start, regionTop, reveal, reduceMotion }) {
 export function initTransitionToCIEx() {
   document.querySelectorAll('.inter[data-transition="primary-to-secondary"]').forEach((inter) => {
     const primary = inter.previousElementSibling;
-    const secondary = inter.nextElementSibling;
+    // .secondary peut être enveloppée dans son pin-spacer [data-pin-spacer]
+    const next = inter.nextElementSibling;
+    const secondary = next?.matches("[data-pin-spacer]") ? next.firstElementChild : next;
     if (!primary?.classList.contains("primary") || !secondary?.classList.contains("secondary")) return;
 
     gsap.matchMedia().add(
