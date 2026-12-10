@@ -237,6 +237,8 @@ function createMagnet(trigger, outTrigger, inTrigger, after = () => 0) {
     end: () => bottom() + Math.max(margin(), after() + 2),
     onUpdate: (self) => {
       if (tween) return; // trajet en cours
+      // Défilement piloté par la narration (boutons de la ctrl-bar) : laisser faire
+      if (document.body.classList.contains("is-autoscrolling")) return;
       const y = self.scroll();
       // Vers le bas : rejoindre bottom, par-dessus ou par-dessous
       if (self.direction > 0 && Math.abs(y - bottom()) > 1) travel(1);

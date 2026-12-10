@@ -18,6 +18,11 @@ const setScroll = (y) => {
   smoother ? smoother.scrollTop(y) : window.scrollTo(0, y);
 };
 
+function pageTop(el) {
+  const smoother = ScrollSmoother.get();
+  return smoother ? smoother.offset(el, "top top") : el.getBoundingClientRect().top + window.scrollY;
+}
+
 function cueTarget(card) {
   const pin = card.closest("[data-postit-pin]");
   const trigger = pin && ScrollTrigger.getAll().find((t) => t.pin === pin);
@@ -97,10 +102,22 @@ export function initNarrationAudio() {
   const cards = [...document.querySelectorAll("[data-cue]")];
   const cueTime = (card) => parseFloat(card.dataset.cue);
 
+  const chapters = [...document.querySelectorAll("[data-chapter]")].map((el) => {
+    const secondary = el.querySelector(".secondary");
+    return {
+      time: () => parseFloat(el.dataset.audioStart) || 0,
+      target: () => Math.max(0, pageTop(el)),
+      exercise: () =>
+        ScrollTrigger.getAll().find((t) => t.pin === secondary)?.end ??
+        (secondary ? pageTop(secondary) : pageTop(el)),
+    };
+  });
+  if (!chapters.length) chapters.push({ time: () => 0, target: () => 0, exercise: () => 0 });
+
   const cues = [
-    { time: () => 0, target: () => 0 },
+    ...chapters.map((chapter) => ({ time: chapter.time, target: chapter.target })),
     ...cards.map((card) => ({ time: () => cueTime(card), target: () => cueTarget(card) })),
-  ];
+  ].sort((a, b) => a.time() - b.time());
 
   const phrases = cards.flatMap((card) =>
     [...card.querySelectorAll(".post-it__phrase")].map((el) => ({ el, card, words: splitWords(el) }))
@@ -147,6 +164,7 @@ export function initNarrationAudio() {
   const atStop = () => audio.currentTime >= parseFloat(audio.dataset.speechEnd) - 0.05;
   const checkStop = () => {
     if (audio.paused || !atStop()) return;
+    follow = false;
     audio.pause();
     setNarrating(false);
   };
@@ -154,17 +172,29 @@ export function initNarrationAudio() {
   const cueAtTime = (time) => cues.findLastIndex((cue) => cue.time() <= time + 0.01);
   const cueAtScroll = (y) => Math.max(0, cues.findLastIndex((cue) => cue.target() <= y + 2));
 
+  const chapterAtTime = (time) =>
+    Math.max(0, chapters.findLastIndex((chapter) => chapter.time() <= time + 0.01));
+
   let follow = false;
   let current = 0;
   let tween = null;
+  let pausedAt = null;
 
-  const scrollToCue = (index) => {
+  const setAutoScroll = (on) => document.body.classList.toggle("is-autoscrolling", on);
+
+  const stopScroll = () => {
     tween?.kill();
+    tween = null;
+    setAutoScroll(false);
+  };
+
+  const scrollToY = (to) => {
+    stopScroll();
     const from = getScroll();
-    const to = cues[index].target();
     const distance = Math.abs(to - from);
     if (distance < 1) return;
     const proxy = { y: from };
+    setAutoScroll(true);
     tween = gsap.to(proxy, {
       y: to,
       duration: reduceMotion()
@@ -172,16 +202,27 @@ export function initNarrationAudio() {
         : gsap.utils.clamp(SCROLL_DURATION.min, SCROLL_DURATION.max, distance / SCROLL_SPEED),
       ease: "sine.inOut",
       onUpdate: () => setScroll(proxy.y),
-      onComplete: () => (tween = null),
+      onComplete: () => {
+        tween = null;
+        setAutoScroll(false);
+      },
     });
   };
 
-  const goToCue = (index) => {
-    current = index;
-    audio.currentTime = cues[index].time();
-    scrollToCue(index);
+  const scrollToCue = (index) => scrollToY(cues[index].target());
+
+  const jump = (time, y) => {
+    pausedAt = null;
+    audio.currentTime = time;
+    current = cueAtTime(time);
+    follow = !audio.paused;
+    scrollToY(y);
     renderPhrases();
   };
+
+  const goToChapter = (index) => jump(chapters[index].time(), chapters[index].target());
+
+  const atExercise = (index) => getScroll() >= chapters[index].exercise() - 2;
 
   audio.addEventListener("loadedmetadata", () => (times = null));
 
@@ -198,22 +239,30 @@ export function initNarrationAudio() {
       audio.pause();
       return;
     }
-    const here = cueAtScroll(getScroll());
-    if (audio.ended || atStop() || here !== cueAtTime(audio.currentTime)) audio.currentTime = cues[here].time();
-    current = cueAtTime(audio.currentTime);
     follow = true;
-    scrollToCue(current);
+    if (tween && pausedAt !== null && Math.abs(getScroll() - pausedAt) < 2) {
+      setAutoScroll(true);
+      tween.resume();
+    } else {
+      const here = cueAtScroll(getScroll());
+      if (audio.ended || atStop() || here !== cueAtTime(audio.currentTime)) audio.currentTime = cues[here].time();
+      current = cueAtTime(audio.currentTime);
+      scrollToCue(current);
+    }
+    pausedAt = null;
     audio.play();
   });
 
   prevButton?.addEventListener("click", () => {
-    const index = cueAtTime(audio.currentTime);
-    const restart = audio.currentTime - cues[index].time() > 2;
-    goToCue(restart ? index : Math.max(0, index - 1));
+    const index = chapterAtTime(audio.currentTime);
+    const restart = atExercise(index) || audio.currentTime - chapters[index].time() > 2;
+    goToChapter(restart ? index : Math.max(0, index - 1));
   });
 
   nextButton?.addEventListener("click", () => {
-    goToCue(Math.min(cues.length - 1, cueAtTime(audio.currentTime) + 1));
+    const index = chapterAtTime(audio.currentTime);
+    if (index + 1 < chapters.length) goToChapter(index + 1);
+    else if (!atExercise(index)) jump(speechEnd(), chapters[index].exercise());
   });
 
   const emuFrames = [...document.querySelectorAll(".emu__frame")];
@@ -233,13 +282,23 @@ export function initNarrationAudio() {
     checkStop();
   };
 
+  const setPlayState = (playing) => {
+    playButton?.setAttribute("aria-pressed", String(playing));
+    if (playButton) playButton.dataset.state = playing ? "pause" : "play";
+  };
+
   audio.addEventListener("play", () => {
-    playButton?.setAttribute("aria-pressed", "true");
+    setPlayState(true);
     setNarrating(true);
     gsap.ticker.add(tick);
   });
   audio.addEventListener("pause", () => {
-    playButton?.setAttribute("aria-pressed", "false");
+    setPlayState(false);
+    if (follow && tween) {
+      tween.pause();
+      pausedAt = getScroll();
+      setAutoScroll(false);
+    }
     follow = false;
     gsap.ticker.remove(tick);
     renderPhrases();
@@ -247,10 +306,10 @@ export function initNarrationAudio() {
   audio.addEventListener("ended", () => setNarrating(false));
 
   const takeOver = () => {
-    if (!follow) return;
+    if (!tween && !follow) return;
     follow = false;
-    tween?.kill();
-    tween = null;
+    pausedAt = null;
+    stopScroll();
   };
   window.addEventListener("wheel", takeOver, { passive: true });
   window.addEventListener("touchstart", takeOver, { passive: true });

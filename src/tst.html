@@ -28,18 +28,25 @@
       </button>
       <div class="ctrl-bar__controls" id="ctrl-bar-controls">
         <div class="ctrl-bar__player">
+          <!-- Précédent (◀︎) : début du chapitre ; dans ses 2 premières secondes, chapitre précédent.
+               Lecture : data-state play (▶️, audio en pause) ou pause (⏸️, audio en lecture).
+               Suivant (▶︎) : chapitre suivant ; au dernier chapitre, son exercice.
+               Pilotés par js/narration-audio.js (audio + défilement). -->
           <button class="ctrl-bar__btn" type="button" data-ctrl="prev">
+            <span class="ctrl-bar__icon" aria-hidden="true"></span>
             <span class="visually-hidden">Recommencer ou chapitre précédent</span>
           </button>
-          <button class="ctrl-bar__btn" type="button" data-ctrl="play" aria-pressed="false">
+          <button class="ctrl-bar__btn" type="button" data-ctrl="play" data-state="play" aria-pressed="false">
+            <span class="ctrl-bar__icon" aria-hidden="true"></span>
             <span class="visually-hidden">Lecture / pause</span>
           </button>
           <button class="ctrl-bar__btn" type="button" data-ctrl="next">
+            <span class="ctrl-bar__icon" aria-hidden="true"></span>
             <span class="visually-hidden">Chapitre suivant</span>
           </button>
         </div>
         <!-- Son : data-state audio:on (🔈) ou audio:off (🔇), basculé au clic (narration-audio.js) -->
-        <button class="ctrl-bar__btn ctrl-bar__btn--sound" type="button" data-ctrl="sound" data-state="audio:on" aria-pressed="true">
+        <button class="ctrl-bar__btn" type="button" data-ctrl="sound" data-state="audio:on" aria-pressed="true">
           <span class="ctrl-bar__icon" aria-hidden="true"></span>
           <span class="visually-hidden">Son activé / coupé</span>
         </button>
@@ -61,7 +68,8 @@
     <main class="story">
       <!-- Un chapitre = primary (récit) → inter (transition) → secondary (exercice).
            Dupliquer ce bloc pour les chapitres suivants (id chapitre-2, etc.). -->
-      <article class="chapter" id="chapitre-1" data-chapter="1">
+      <!-- data-audio-start : temps (s) de la narration où commence le chapitre -->
+      <article class="chapter" id="chapitre-1" data-chapter="1" data-audio-start="0">
         <!-- section:primary — scrollytelling + récit audio, DA néo-System 7 -->
         <section class="primary" aria-label="Chapitre 1 : récit">
           <!-- Zone du titre : au moins un écran au chargement (voir _chapter.scss) -->

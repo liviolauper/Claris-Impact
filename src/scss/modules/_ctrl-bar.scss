@@ -38,16 +38,32 @@
   border: 0;
   background: $nav-btn;
   cursor: pointer;
-}
-
-// Bouton son : icône selon data-state, taille du bouton inchangée
-.ctrl-bar__btn--sound {
   padding: 0;
 }
 
+// Icônes des boutons ; selon data-state pour lecture et son.
+// Taille des boutons inchangée (dimensions fixes ci-dessus).
+// \FE0E = forme texte (◀︎ ▶︎), \FE0F = forme emoji (▶️ ⏸️)
 .ctrl-bar__icon {
   font-size: 32px;
   line-height: 1;
+  color: #000;
+
+  [data-ctrl="prev"] > &::before {
+    content: "\25C0\FE0E";
+  }
+
+  [data-ctrl="next"] > &::before {
+    content: "\25B6\FE0E";
+  }
+
+  [data-state="play"] > &::before {
+    content: "\25B6\FE0F";
+  }
+
+  [data-state="pause"] > &::before {
+    content: "\23F8\FE0F";
+  }
 
   [data-state="audio:on"] > &::before {
     content: "🔈";
