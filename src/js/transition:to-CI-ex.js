@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
+import { ScrollSmoother } from "gsap/ScrollSmoother";
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 // ##########################################################################
 // TRANSITION section:primary → section:secondary (fin du récit → exercice)
@@ -21,6 +22,12 @@ gsap.registerPlugin(ScrollTrigger);
 //
 // Scroll inverse : tout revient en arrière.
 //
+// C. AIMANT : dès que le visiteur entre dans la zone de transition (un peu
+//    avant la fin du récit en descendant, un peu avant la fin de la
+//    dépixellisation en remontant), la page défile seule jusqu'au bout :
+//    .secondary nette (vers le bas) ou fin du récit nette (vers le haut).
+//    Scroll dans l'autre sens pendant le trajet : l'aimant repart en arrière.
+//
 // Indépendant des hauteurs : sortie déclenchée par le bas de .primary,
 // entrée par le haut de .secondary, durées en hauteurs d'écran. Changer la
 // hauteur des sections ne change rien (recalcul à chaque ScrollTrigger.refresh).
@@ -37,6 +44,14 @@ gsap.registerPlugin(ScrollTrigger);
 const DISTANCE = 1.5;
 // Tailles successives des pixels (px CSS, paires) : paliers rétro
 const SIZES = [4, 6, 8, 12, 16, 24, 32, 48, 64];
+
+// Aimant (C)
+// Activation anticipée, en hauteurs d'écran avant chaque bord de la transition
+const MAGNET_MARGIN = 0.35;
+// Vitesse du trajet automatique (px/s) et bornes de sa durée (s)
+const MAGNET_SPEED = 3000;
+const MAGNET_DURATION = { min: 0.5, max: 1.6 };
+const MAGNET_EASE = "sine.inOut";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 let filterCount = 0;
@@ -142,9 +157,92 @@ function pixelTransition(section, { start, regionTop, reveal, reduceMotion }) {
   measure();
   render(trigger.progress); // état de départ (ex. .secondary déjà noire)
 
+  return {
+    trigger,
+    clean: () => {
+      section.style.filter = "";
+      pixel?.remove();
+    },
+  };
+}
+
+// C. AIMANT
+// Bords : top = fin du récit nette (début de A), bottom = .secondary nette
+// (fin de B). Zone active = [top − marge, bottom + marge].
+//  - Descente dans la zone, avant `bottom` → trajet automatique vers bottom.
+//  - Montée dans la zone, après `top` → trajet automatique vers top.
+// Pendant le trajet : molette / tactile / clavier bloqués ; molette dans
+// l'autre sens = demi-tour. Bornes reprises des deux épinglages : elles
+// suivent leurs recalculs (hauteurs des sections libres).
+function createMagnet(trigger, outTrigger, inTrigger) {
+  const margin = () => window.innerHeight * MAGNET_MARGIN;
+  const top = () => outTrigger.start;
+  const bottom = () => inTrigger.end;
+  let tween = null;
+  let heading = 0; // 1 = vers bottom, −1 = vers top
+
+  // ScrollSmoother présent : positionner son scroll sans lissage (le trajet
+  // est déjà animé) ; sinon scroll natif
+  const getScroll = () => ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
+  const setScroll = (y) => {
+    const smoother = ScrollSmoother.get();
+    smoother ? smoother.scrollTop(y) : window.scrollTo(0, y);
+  };
+
+  const travel = (direction) => {
+    const target = direction > 0 ? bottom() : top();
+    const from = getScroll();
+    const distance = Math.abs(target - from);
+    if (distance < 1) return;
+    tween?.kill();
+    heading = direction;
+    const proxy = { y: from };
+    tween = gsap.to(proxy, {
+      y: target,
+      duration: gsap.utils.clamp(MAGNET_DURATION.min, MAGNET_DURATION.max, distance / MAGNET_SPEED),
+      ease: MAGNET_EASE,
+      onUpdate: () => setScroll(proxy.y),
+      onComplete: () => {
+        tween = null;
+        heading = 0;
+      },
+    });
+  };
+
+  const zone = ScrollTrigger.create({
+    trigger,
+    start: () => top() - margin(),
+    end: () => bottom() + margin(),
+    onUpdate: (self) => {
+      if (tween) return; // trajet en cours
+      const y = self.scroll();
+      if (self.direction > 0 && y < bottom() - 1) travel(1);
+      else if (self.direction < 0 && y > top() + 1) travel(-1);
+    },
+  });
+
+  // Pendant le trajet : bloquer le scroll du visiteur (il se battrait avec
+  // l'aimant). Molette dans l'autre sens : demi-tour.
+  const onWheel = (event) => {
+    if (!tween) return;
+    event.preventDefault();
+    const direction = Math.sign(event.deltaY);
+    if (direction && direction !== heading) travel(direction);
+  };
+  const onTouchMove = (event) => tween && event.preventDefault();
+  const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
+  const onKeyDown = (event) => tween && SCROLL_KEYS.includes(event.key) && event.preventDefault();
+
+  window.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("touchmove", onTouchMove, { passive: false });
+  window.addEventListener("keydown", onKeyDown);
+
   return () => {
-    section.style.filter = "";
-    pixel?.remove();
+    tween?.kill();
+    zone.kill();
+    window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("touchmove", onTouchMove);
+    window.removeEventListener("keydown", onKeyDown);
   };
 }
 
@@ -166,7 +264,7 @@ export function initTransitionToCIEx() {
 
         // A. Sortie : fin du récit, bas de .primary au bas de l'écran ;
         //    partie visible = dernière hauteur d'écran de .primary
-        const cleanOut = pixelTransition(primary, {
+        const out = pixelTransition(primary, {
           start: "bottom bottom",
           regionTop: (el, height) => Math.max(0, el.offsetHeight - height),
           reveal: false,
@@ -175,17 +273,21 @@ export function initTransitionToCIEx() {
 
         // B. Entrée : haut de .secondary au haut de l'écran ;
         //    partie visible = première hauteur d'écran de .secondary
-        const cleanIn = pixelTransition(secondary, {
+        const into = pixelTransition(secondary, {
           start: "top top",
           regionTop: () => 0,
           reveal: true,
           reduceMotion,
         });
 
+        // C. Aimant. Mouvement réduit : pas d'aimant (défilement animé).
+        const magnet = reduceMotion ? null : createMagnet(primary, out.trigger, into.trigger);
+
         // Réglage « Réduire les animations » changé : nettoyer
         return () => {
-          cleanOut();
-          cleanIn();
+          out.clean();
+          into.clean();
+          magnet?.();
         };
       }
     );
