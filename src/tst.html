@@ -44,8 +44,12 @@
       </div>
       <!-- Narration principale (NarPrin), chapitre 1 : version compressée (AAC, ~0,9 Mo)
            de 00-CHAP-1.wav. Pilotée par js/narration-audio.js : les post-its marqués
-           data-cue apparaissent (défilement automatique) au temps indiqué, en secondes. -->
-      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAP-1.m4a" preload="auto"></audio>
+           data-cue apparaissent (défilement automatique) au temps indiqué, en secondes.
+           Phrases (.post-it__phrase) : surlignées pendant que Nonno les dit.
+           data-phrase="s" sur une phrase = son temps de début ; sans valeur, il est
+           estimé d'après la longueur du texte. Relevé à l'oreille : ouvrir tst.html?releve.
+           data-speech-end : fin de la parole (s), borne des estimations. -->
+      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAP-1.m4a" preload="auto" data-speech-end="71.4"></audio>
     </aside>
 
     <!-- [ScrollSmoother] enveloppes du défilement lissé (voir main.js).
@@ -75,7 +79,8 @@
                  utilisent tous deux transform, ils se gêneraient sur le même élément. -->
             <div class="primary__pin" data-postit-pin>
             <!-- data-cue : temps (s) de 00-CHAP-1 où Nonno commence ce post-it.
-                 Valeurs ESTIMÉES d'après les pauses de la voix : à vérifier à l'oreille. -->
+                 Post-it 1 : 1.9 = estimation (pauses de la voix), à vérifier à l'oreille.
+                 Post-it 2 : 21.4 = fin du post-it 1, relevée à l'oreille. -->
             <article class="post-it primary__post primary__post--1" data-gsap-reveal data-cue="1.9">
               <div class="post-it__bar">
                 <button class="post-it__quit" type="button">
@@ -84,15 +89,15 @@
                 </button>
               </div>
               <div class="post-it__txt">
-                <h2 class="post-it__title">Montrer une idée</h2>
-                <p>ClarisImpact est un logiciel de création de supports instructifs sorti durant les années 1990.</p>
-                <p>Polyvalent, il permet avant tout de montrer, de partager des idées.</p>
+                <h2 class="post-it__title"><span class="post-it__phrase">Montrer une idée</span></h2>
+                <p><span class="post-it__phrase">ClarisImpact est un logiciel de création de supports instructifs sorti durant les années 1990.</span></p>
+                <p><span class="post-it__phrase">Polyvalent, il permet avant tout de montrer, de partager des idées.</span></p>
               </div>
             </article>
             </div>
 
             <div class="primary__pin" data-postit-pin>
-            <article class="post-it primary__post primary__post--2" data-gsap-reveal data-cue="16.1">
+            <article class="post-it primary__post primary__post--2" data-gsap-reveal data-cue="21.4">
               <div class="post-it__bar">
                 <button class="post-it__quit" type="button">
                   <img src="assets/img/btn-quit.svg" width="24" height="24" alt="" />
@@ -100,10 +105,10 @@
                 </button>
               </div>
               <div class="post-it__txt">
-                <p>Vous devez présenter les résultats trimestriels de votre entreprise depuis une base de données? Avec ClarisImpact, c’est possible.</p>
-                <p>Vous souhaitez dépeindre le zoo de votre ville et les animaux qui le peuplent? Avec ClarisImpact, c’est possible.</p>
-                <p>Vous souhaitez réserver un hôtel en Laponie pour quelques jours à Noël? Avec ClarisImpact, ce … n’est pas possible.</p>
-                <p class="post-it__punch">Ça ne fait rien, vous allez tout de même aimer ClarisImpact!</p>
+                <p><span class="post-it__phrase">Vous devez présenter les résultats trimestriels de votre entreprise depuis une base de données?</span> <span class="post-it__phrase">Avec ClarisImpact, c’est possible.</span></p>
+                <p><span class="post-it__phrase">Vous souhaitez dépeindre le zoo de votre ville et les animaux qui le peuplent?</span> <span class="post-it__phrase">Avec ClarisImpact, c’est possible.</span></p>
+                <p><span class="post-it__phrase">Vous souhaitez réserver un hôtel en Laponie pour quelques jours à Noël?</span> <span class="post-it__phrase">Avec ClarisImpact, ce … n’est pas possible.</span></p>
+                <p class="post-it__punch"><span class="post-it__phrase">Ça ne fait rien, vous allez tout de même aimer ClarisImpact!</span></p>
               </div>
             </article>
             </div>

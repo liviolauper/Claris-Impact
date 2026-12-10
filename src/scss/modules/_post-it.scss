@@ -55,6 +55,38 @@
   white-space: nowrap;
 }
 
+// Phrase du récit, synchronisée avec la voix de Nonno (js/narration-audio.js).
+// Sans lecture audio : texte normal. Pendant la narration (body.is-narrating) :
+// phrases à venir atténuées, phrase dite surlignée façon sélection System 7,
+// phrases déjà dites normales.
+.post-it__phrase {
+  transition:
+    opacity 0.3s,
+    background-color 0.2s,
+    color 0.2s;
+  // Surlignage coupé en fin de ligne : chaque ligne garde son propre fond
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+
+  .is-narrating & {
+    opacity: $phrase-dim;
+  }
+
+  .is-narrating &.is-said {
+    opacity: 1;
+  }
+
+  .is-narrating &.is-current {
+    opacity: 1;
+    background: $phrase-hl-bg;
+    color: $phrase-hl-text;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 // Ligne vide avant la chute (paragraphe vide dans Figma)
 .post-it__punch {
   margin-top: 2em;

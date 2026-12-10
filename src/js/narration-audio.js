@@ -22,10 +22,28 @@ function cueTarget(card) {
   return getScroll() + box.top + box.height / 2 - window.innerHeight / 2;
 }
 
+function interpolate(lengths, anchors, end) {
+  const times = [...anchors];
+  let i = 0;
+  while (i < times.length) {
+    let j = i + 1;
+    while (j < times.length && times[j] === null) j++;
+    const next = j < times.length ? times[j] : end;
+    const total = lengths.slice(i, j).reduce((sum, length) => sum + length, 0) || 1;
+    let done = 0;
+    for (let k = i + 1; k < j; k++) {
+      done += lengths[k - 1];
+      times[k] = times[i] + ((next - times[i]) * done) / total;
+    }
+    i = j;
+  }
+  return times;
+}
+
 export function initNarrationAudio() {
   const bar = document.querySelector(".ctrl-bar");
   const audio = bar?.querySelector(".ctrl-bar__audio");
-  if (!audio) return;
+  if (!audio) return null;
 
   const button = (name) => bar.querySelector(`[data-ctrl="${name}"]`);
   const playButton = button("play");
@@ -33,15 +51,50 @@ export function initNarrationAudio() {
   const prevButton = button("prev");
   const nextButton = button("next");
 
-  const cues = [
-    { time: 0, target: () => 0 },
-    ...[...document.querySelectorAll("[data-cue]")].map((card) => ({
-      time: parseFloat(card.dataset.cue),
-      target: () => cueTarget(card),
-    })),
-  ].sort((a, b) => a.time - b.time);
+  const cards = [...document.querySelectorAll("[data-cue]")];
+  const cueTime = (card) => parseFloat(card.dataset.cue);
 
-  const cueAtTime = (time) => cues.findLastIndex((cue) => cue.time <= time + 0.01);
+  const cues = [
+    { time: () => 0, target: () => 0 },
+    ...cards.map((card) => ({ time: () => cueTime(card), target: () => cueTarget(card) })),
+  ];
+
+  const phrases = cards.flatMap((card) =>
+    [...card.querySelectorAll(".post-it__phrase")].map((el) => ({ el, card }))
+  );
+
+  const speechEnd = () => parseFloat(audio.dataset.speechEnd) || audio.duration || 0;
+  const explicitTime = (phrase) =>
+    phrase.el.dataset.phrase ? parseFloat(phrase.el.dataset.phrase) : null;
+
+  let times = null;
+  const phraseTimes = () => {
+    if (times) return times;
+    times = cards.flatMap((card, c) => {
+      const list = phrases.filter((phrase) => phrase.card === card);
+      const end = c + 1 < cards.length ? cueTime(cards[c + 1]) : speechEnd();
+      const anchors = list.map((phrase, i) => explicitTime(phrase) ?? (i === 0 ? cueTime(card) : null));
+      return interpolate(
+        list.map((phrase) => phrase.el.textContent.trim().length),
+        anchors,
+        end
+      );
+    });
+    return times;
+  };
+
+  const renderPhrases = () => {
+    const list = phraseTimes();
+    const now = list.findLastIndex((time) => time <= audio.currentTime + 0.01);
+    phrases.forEach((phrase, i) => {
+      phrase.el.classList.toggle("is-said", i < now);
+      phrase.el.classList.toggle("is-current", i === now);
+    });
+  };
+
+  const setNarrating = (on) => document.body.classList.toggle("is-narrating", on);
+
+  const cueAtTime = (time) => cues.findLastIndex((cue) => cue.time() <= time + 0.01);
   const cueAtScroll = (y) => Math.max(0, cues.findLastIndex((cue) => cue.target() <= y + 2));
 
   let follow = false;
@@ -68,11 +121,15 @@ export function initNarrationAudio() {
 
   const goToCue = (index) => {
     current = index;
-    audio.currentTime = cues[index].time;
+    audio.currentTime = cues[index].time();
     scrollToCue(index);
+    renderPhrases();
   };
 
+  audio.addEventListener("loadedmetadata", () => (times = null));
+
   audio.addEventListener("timeupdate", () => {
+    renderPhrases();
     const index = cueAtTime(audio.currentTime);
     if (index === current) return;
     current = index;
@@ -85,7 +142,7 @@ export function initNarrationAudio() {
       return;
     }
     const here = cueAtScroll(getScroll());
-    if (audio.ended || here !== cueAtTime(audio.currentTime)) audio.currentTime = cues[here].time;
+    if (audio.ended || here !== cueAtTime(audio.currentTime)) audio.currentTime = cues[here].time();
     current = cueAtTime(audio.currentTime);
     follow = true;
     scrollToCue(current);
@@ -94,7 +151,7 @@ export function initNarrationAudio() {
 
   prevButton?.addEventListener("click", () => {
     const index = cueAtTime(audio.currentTime);
-    const restart = audio.currentTime - cues[index].time > 2;
+    const restart = audio.currentTime - cues[index].time() > 2;
     goToCue(restart ? index : Math.max(0, index - 1));
   });
 
@@ -107,11 +164,20 @@ export function initNarrationAudio() {
     soundButton.setAttribute("aria-pressed", String(!audio.muted));
   });
 
-  audio.addEventListener("play", () => playButton?.setAttribute("aria-pressed", "true"));
+  const tick = () => renderPhrases();
+
+  audio.addEventListener("play", () => {
+    playButton?.setAttribute("aria-pressed", "true");
+    setNarrating(true);
+    gsap.ticker.add(tick);
+  });
   audio.addEventListener("pause", () => {
     playButton?.setAttribute("aria-pressed", "false");
     follow = false;
+    gsap.ticker.remove(tick);
+    renderPhrases();
   });
+  audio.addEventListener("ended", () => setNarrating(false));
 
   const takeOver = () => {
     if (!follow) return;
@@ -122,4 +188,31 @@ export function initNarrationAudio() {
   window.addEventListener("wheel", takeOver, { passive: true });
   window.addEventListener("touchstart", takeOver, { passive: true });
   window.addEventListener("keydown", (event) => SCROLL_KEYS.includes(event.key) && takeOver());
+
+  return {
+    audio,
+    phrases,
+    phraseTimes,
+    setPhraseTime(index, time) {
+      const phrase = phrases[index];
+      phrase.el.dataset.phrase = time.toFixed(2);
+      if (phrase.card.querySelector(".post-it__phrase") === phrase.el) {
+        phrase.card.dataset.cue = time.toFixed(2);
+      }
+      times = null;
+      renderPhrases();
+    },
+    snapshot(index) {
+      const phrase = phrases[index];
+      return { phrase: phrase.el.dataset.phrase ?? null, cue: phrase.card.dataset.cue };
+    },
+    restore(index, snapshot) {
+      const phrase = phrases[index];
+      if (snapshot.phrase === null) delete phrase.el.dataset.phrase;
+      else phrase.el.dataset.phrase = snapshot.phrase;
+      phrase.card.dataset.cue = snapshot.cue;
+      times = null;
+      renderPhrases();
+    },
+  };
 }

@@ -4,6 +4,7 @@ import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { initTransitionToCIEx } from "./transition:to-CI-ex.js";
 import { initPostIts } from "./narration-POSTIT.js";
 import { initNarrationAudio } from "./narration-audio.js";
+import { initReleve } from "./narration-releve.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -52,7 +53,10 @@ initPostIts();
 // Après ScrollSmoother : les épinglages doivent être créés après lui.
 initTransitionToCIEx();
 
-initNarrationAudio();
+const narration = initNarrationAudio();
+
+// Outil de relevé des temps des phrases : seulement avec tst.html?releve
+if (new URLSearchParams(window.location.search).has("releve")) initReleve(narration);
 
 
 

@@ -11,6 +11,11 @@ $postit-bg: #ffffb4; // bg
 $postit-stroke: #f9da49; // stroke+gradient
 $postit-btn: #f3b23e; // stroke-btn
 
+// Phrase dite par Nonno : sélection de texte System 7 (vidéo inversée)
+$phrase-hl-bg: #000000;
+$phrase-hl-text: $postit-bg;
+$phrase-dim: 0.4; // opacité des phrases pas encore dites
+
 // Typographies
 $font-sys: "ChicagoFLF", "Chicago", sans-serif;
 $font-title: "IvyBodoni", "Ivy Bodoni", "ivybodoni", serif; // Adobe Fonts
