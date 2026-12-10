@@ -57,11 +57,12 @@
 
 // Phrase du récit, synchronisée avec la voix de Nonno (js/narration-audio.js).
 // Sans lecture audio : texte normal. Pendant la narration (body.is-narrating) :
-// phrases à venir atténuées, phrase dite surlignée façon sélection System 7,
-// phrases déjà dites normales.
+// phrases à venir invisibles (place gardée), phrase dite qui apparaît en
+// fondu, surlignée façon sélection System 7, phrases déjà dites normales.
+// Seule l'apparition est animée : la disparition (début de lecture, retour
+// en arrière) est immédiate.
 .post-it__phrase {
   transition:
-    opacity 0.3s,
     background-color 0.2s,
     color 0.2s;
   // Surlignage coupé en fin de ligne : chaque ligne garde son propre fond
@@ -69,37 +70,29 @@
   box-decoration-break: clone;
 
   .is-narrating & {
-    opacity: $phrase-dim;
+    opacity: 0;
   }
 
-  .is-narrating &.is-said {
+  .is-narrating &.is-said,
+  .is-narrating &.is-current {
     opacity: 1;
+    transition:
+      opacity $phrase-reveal $phrase-reveal-ease,
+      background-color 0.2s,
+      color 0.2s;
   }
 
   .is-narrating &.is-current {
-    opacity: 1;
     background: $phrase-hl-bg;
     color: $phrase-hl-text;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-// Mot dit par Nonno, dans la phrase surlignée : léger soulignement.
-// Mots créés par js/narration-audio.js ; temps estimés selon les syllabes.
-.post-it__word {
-  text-decoration: underline $word-accent transparent;
-  text-underline-offset: $word-accent-offset;
-  transition: text-decoration-color 0.15s;
-
-  .is-narrating .post-it__phrase.is-current &.is-current {
-    text-decoration-color: currentColor;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    &,
+    .is-narrating &.is-said,
+    .is-narrating &.is-current {
+      transition: none;
+    }
   }
 }
 

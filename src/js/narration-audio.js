@@ -6,10 +6,6 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 const SCROLL_SPEED = 700;
 const SCROLL_DURATION = { min: 1.2, max: 3.5 };
 const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
-const PAUSE_WEIGHT = { ",": 1, ";": 1.5, ":": 1.5, ".": 2, "?": 2, "!": 2, "…": 2 };
-const SYLLABLE_MAX = 0.6;
-const DIGIT_SYLLABLES = 1.5;
-const VOWELS = /[aeiouyàâäéèêëîïôöùûüÿœæ]+/g;
 
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const getScroll = () => ScrollSmoother.get()?.scrollTop() ?? window.scrollY;
@@ -49,45 +45,6 @@ function interpolate(lengths, anchors, end) {
   return times;
 }
 
-function syllables(word) {
-  const letters = word.toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüÿœæç]/g, "");
-  const digits = word.replace(/\D/g, "").length * DIGIT_SYLLABLES;
-  const groups = letters.match(VOWELS)?.length ?? 0;
-  const silent = groups > 1 && /[^aeiouy]es?$/.test(letters) ? 1 : 0;
-  return groups - silent + digits;
-}
-
-function wordWeight(word) {
-  return syllables(word) + (PAUSE_WEIGHT[word.trim().slice(-1)] ?? 0);
-}
-
-function splitWords(el) {
-  const parts = el.textContent.split(/(\s+)/).filter(Boolean);
-  el.textContent = "";
-  return parts.flatMap((part) => {
-    if (!part.trim()) {
-      el.append(part);
-      return [];
-    }
-    const span = document.createElement("span");
-    span.className = "post-it__word";
-    span.textContent = part;
-    el.append(span);
-    return [{ el: span, weight: wordWeight(part) }];
-  });
-}
-
-function spreadWords(words, start, end) {
-  const total = words.reduce((sum, word) => sum + word.weight, 0) || 1;
-  const step = Math.min((end - start) / total, SYLLABLE_MAX);
-  let done = 0;
-  return words.map((word) => {
-    const time = start + done * step;
-    done += word.weight;
-    return time;
-  });
-}
-
 export function initNarrationAudio() {
   const bar = document.querySelector(".ctrl-bar");
   const audio = bar?.querySelector(".ctrl-bar__audio");
@@ -120,7 +77,7 @@ export function initNarrationAudio() {
   ].sort((a, b) => a.time() - b.time());
 
   const phrases = cards.flatMap((card) =>
-    [...card.querySelectorAll(".post-it__phrase")].map((el) => ({ el, card, words: splitWords(el) }))
+    [...card.querySelectorAll(".post-it__phrase")].map((el) => ({ el, card }))
   );
 
   const speechEnd = () => parseFloat(audio.dataset.speechEnd) || audio.duration || 0;
@@ -128,7 +85,6 @@ export function initNarrationAudio() {
     phrase.el.dataset.phrase ? parseFloat(phrase.el.dataset.phrase) : null;
 
   let times = null;
-  let wordTimes = null;
   const phraseTimes = () => {
     if (times) return times;
     times = cards.flatMap((card, c) => {
@@ -141,9 +97,6 @@ export function initNarrationAudio() {
         end
       );
     });
-    wordTimes = phrases.map((phrase, i) =>
-      spreadWords(phrase.words, times[i], i + 1 < phrases.length ? times[i + 1] : speechEnd())
-    );
     return times;
   };
 
@@ -154,8 +107,6 @@ export function initNarrationAudio() {
     phrases.forEach((phrase, i) => {
       phrase.el.classList.toggle("is-said", i < now);
       phrase.el.classList.toggle("is-current", i === now);
-      const word = i === now ? wordTimes[i].findLastIndex((start) => start <= time) : -1;
-      phrase.words.forEach((w, j) => w.el.classList.toggle("is-current", j === word));
     });
   };
 

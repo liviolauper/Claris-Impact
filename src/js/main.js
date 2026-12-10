@@ -5,6 +5,7 @@ import { initTransitionToCIEx } from "./transition:to-CI-ex.js";
 import { initPostIts } from "./narration-POSTIT.js";
 import { initNarrationAudio } from "./narration-audio.js";
 import { initReleve } from "./narration-releve.js";
+import { initPixelVignette } from "./vignette-pixel.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -47,6 +48,8 @@ if (document.querySelector("#smooth-content")) {
 }
 // ScrollSmoother - end
 
+// Vignette pixellisée de .secondary (pixels de 20 px, dessinée une fois par taille)
+initPixelVignette();
 initPostIts();
 
 // Transition primary → secondary (pixellisation + fondu au noir).

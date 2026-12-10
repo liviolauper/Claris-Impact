@@ -14,9 +14,8 @@ $postit-btn: #f3b23e; // stroke-btn
 // Phrase dite par Nonno : sélection de texte System 7 (vidéo inversée)
 $phrase-hl-bg: #000000;
 $phrase-hl-text: $postit-bg;
-$phrase-dim: 0.4; // opacité des phrases pas encore dites
-$word-accent: 2px; // épaisseur du soulignement du mot dit
-$word-accent-offset: 1px; // écart texte / soulignement
+$phrase-reveal: 0.6s; // durée d'apparition d'une phrase quand Nonno la dit
+$phrase-reveal-ease: cubic-bezier(0.22, 0.61, 0.36, 1); // départ vif, arrivée douce
 
 // Typographies
 $font-sys: "ChicagoFLF", "Chicago", sans-serif;

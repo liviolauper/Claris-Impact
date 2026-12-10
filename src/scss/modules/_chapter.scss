@@ -59,9 +59,20 @@
   // ScrollTrigger, elle se réduirait sinon à la largeur de l'émulateur
   width: 100%;
   padding: 100px 16px;
-  background:
-    radial-gradient(ellipse at center, rgba(#000, 0.3) 0%, rgba(#000, 1) 100%),
-    url("../assets/img/ci-bg-pattern.png") repeat;
+  // Vignette pixellisée : js/vignette-pixel.js la dessine en pixels de
+  // --vignette-pixel (aligné sur le damier de 20 px) et la place dans --vignette.
+  // Sans JS : dégradé lisse équivalent.
+  --vignette-center: 0.3; // opacité du noir au centre
+  --vignette-edge: 1; // opacité du noir aux coins
+  --vignette-pixel: 20px; // taille d'un pixel de la vignette
+  background-image:
+    var(
+      --vignette,
+      radial-gradient(ellipse at center, rgb(0 0 0 / var(--vignette-center)) 0%, rgb(0 0 0 / var(--vignette-edge)) 100%)
+    ),
+    url("../assets/img/ci-bg-pattern.png");
+  background-size: var(--vignette-size, 100% 100%), auto;
+  background-repeat: no-repeat, repeat;
   image-rendering: pixelated;
   overflow: hidden;
   border-inline: #000 16vw solid;
