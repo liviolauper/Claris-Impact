@@ -26,7 +26,7 @@
 // de .secondary (transition : js/transition:to-CI-ex.js). Hauteur en vh :
 // même temps de noir quel que soit l'écran. 0 = .secondary suit directement.
 .inter {
-  height: 50vh;
+  height: 0;
   background: #000;
 }
 
