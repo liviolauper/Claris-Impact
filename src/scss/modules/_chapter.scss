@@ -22,9 +22,12 @@
   margin: 138px 0 0 max(0px, calc(50% - 700px));
 }
 
-// section:inter — placeholder, rôle de transition à venir
+// section:inter — bande noire entre le fondu au noir de .primary et l'arrivée
+// de .secondary (transition : js/transition:to-CI-ex.js). Hauteur en vh :
+// même temps de noir quel que soit l'écran. 0 = .secondary suit directement.
 .inter {
-  height: 400px;
+  height: 50vh;
+  background: #000;
 }
 
 // section:secondary — fond tramé repris de CI 2.0 (damier 20 px)
@@ -33,6 +36,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  // Au moins un écran : épinglée en haut pendant la dépixellisation
+  // (js/transition:to-CI-ex.js), elle doit couvrir tout l'écran
+  min-height: 100vh;
   padding: 100px 16px;
   background: url("../assets/img/ci-bg-pattern.png") 0 0 / 40px 40px repeat;
   image-rendering: pixelated;

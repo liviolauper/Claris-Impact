@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { initTransitionToCIEx } from "./transition:to-CI-ex.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -37,6 +38,10 @@ if (document.querySelector("#smooth-content")) {
   });
 }
 // ScrollSmoother - end
+
+// Transition primary → secondary (pixellisation + fondu au noir).
+// Après ScrollSmoother : les épinglages doivent être créés après lui.
+initTransitionToCIEx();
 
 
 
