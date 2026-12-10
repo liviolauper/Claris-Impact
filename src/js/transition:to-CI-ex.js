@@ -194,6 +194,7 @@ function createMagnet(trigger, outTrigger, inTrigger, after = () => 0) {
   const bottom = () => inTrigger.end;
   let tween = null;
   let heading = 0; // 1 = vers bottom, −1 = vers top
+  let lastY = null; // dernière position vue par la zone (sens du mouvement)
 
   // ScrollSmoother présent : positionner son scroll sans lissage (le trajet
   // est déjà animé) ; sinon scroll natif
@@ -236,13 +237,19 @@ function createMagnet(trigger, outTrigger, inTrigger, after = () => 0) {
     start: () => top() - margin(),
     end: () => bottom() + Math.max(margin(), after() + 2),
     onUpdate: (self) => {
+      // Sens mesuré ici plutôt que self.direction : à la fin d'un défilement
+      // automatique, ScrollTrigger envoie une mise à jour « vers le haut » sans
+      // mouvement réel, qui renvoyait l'aimant au début de la transition.
+      const y = self.scroll();
+      const moved = lastY === null ? 0 : y - lastY;
+      lastY = y;
       if (tween) return; // trajet en cours
       // Défilement piloté par la narration (boutons de la ctrl-bar) : laisser faire
       if (document.body.classList.contains("is-autoscrolling")) return;
-      const y = self.scroll();
+      if (Math.abs(moved) < 2) return; // pas de vrai mouvement du visiteur
       // Vers le bas : rejoindre bottom, par-dessus ou par-dessous
-      if (self.direction > 0 && Math.abs(y - bottom()) > 1) travel(1);
-      else if (self.direction < 0 && y > top() + 1) travel(-1);
+      if (moved > 0 && Math.abs(y - bottom()) > 1) travel(1);
+      else if (moved < 0 && y > top() + 1) travel(-1);
     },
   });
 
