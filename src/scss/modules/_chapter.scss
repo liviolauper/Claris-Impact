@@ -94,12 +94,8 @@
   margin-top: 32px;
 }
 
-.skip-box {
-  @include sys7-alert;
-}
-
 // Bouton pixel System 7 (Chicago Kare, coins en escalier, anneau par défaut)
-.skip-box__btn {
+.secondary__skip-btn {
   @include sys7-pixel-btn;
   @include sys7-pixel-btn-default;
 }
