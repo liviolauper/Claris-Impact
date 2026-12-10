@@ -57,8 +57,10 @@
 
 // Phrase du récit, synchronisée avec la voix de Nonno (js/narration-audio.js).
 // Sans lecture audio : texte normal. Pendant la narration (body.is-narrating) :
-// phrases à venir invisibles (place gardée), phrase dite qui apparaît en
-// fondu, surlignée façon sélection System 7, phrases déjà dites normales.
+// phrases à venir invisibles (place gardée), apparition en fondu un peu avant
+// que Nonno les dise (.is-shown : avance réglée par data-phrase-lead sur
+// <audio>, 2 s par défaut), surlignage façon sélection System 7 pendant qu'il
+// les dit (.is-current), phrases déjà dites normales.
 // Seule l'apparition est animée : la disparition (début de lecture, retour
 // en arrière) est immédiate.
 .post-it__phrase {
@@ -73,8 +75,7 @@
     opacity: 0;
   }
 
-  .is-narrating &.is-said,
-  .is-narrating &.is-current {
+  .is-narrating &.is-shown {
     opacity: 1;
     transition:
       opacity $phrase-reveal $phrase-reveal-ease,
@@ -89,8 +90,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     &,
-    .is-narrating &.is-said,
-    .is-narrating &.is-current {
+    .is-narrating &.is-shown {
       transition: none;
     }
   }

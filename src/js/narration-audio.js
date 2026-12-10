@@ -5,6 +5,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 const SCROLL_SPEED = 700;
 const SCROLL_DURATION = { min: 1.2, max: 3.5 };
+const PHRASE_LEAD = 2;
 const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
 
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80,6 +81,11 @@ export function initNarrationAudio() {
     [...card.querySelectorAll(".post-it__phrase")].map((el) => ({ el, card }))
   );
 
+  const lead = () => {
+    const value = parseFloat(audio.dataset.phraseLead);
+    return Number.isNaN(value) ? PHRASE_LEAD : value;
+  };
+
   const speechEnd = () => parseFloat(audio.dataset.speechEnd) || audio.duration || 0;
   const explicitTime = (phrase) =>
     phrase.el.dataset.phrase ? parseFloat(phrase.el.dataset.phrase) : null;
@@ -104,7 +110,9 @@ export function initNarrationAudio() {
     const list = phraseTimes();
     const time = audio.currentTime + 0.01;
     const now = list.findLastIndex((start) => start <= time);
+    const shown = list.findLastIndex((start) => start <= time + lead());
     phrases.forEach((phrase, i) => {
+      phrase.el.classList.toggle("is-shown", i <= shown);
       phrase.el.classList.toggle("is-said", i < now);
       phrase.el.classList.toggle("is-current", i === now);
     });
@@ -120,7 +128,7 @@ export function initNarrationAudio() {
     setNarrating(false);
   };
 
-  const cueAtTime = (time) => cues.findLastIndex((cue) => cue.time() <= time + 0.01);
+  const cueAtTime = (time) => cues.findLastIndex((cue) => cue.time() <= time + lead() + 0.01);
   const cueAtScroll = (y) => Math.max(0, cues.findLastIndex((cue) => cue.target() <= y + 2));
 
   const chapterAtTime = (time) =>
@@ -242,6 +250,7 @@ export function initNarrationAudio() {
     setPlayState(true);
     setNarrating(true);
     gsap.ticker.add(tick);
+    document.dispatchEvent(new CustomEvent("narration:play"));
   });
   audio.addEventListener("pause", () => {
     setPlayState(false);
@@ -253,6 +262,7 @@ export function initNarrationAudio() {
     follow = false;
     gsap.ticker.remove(tick);
     renderPhrases();
+    if (!audio.ended && !atStop()) document.dispatchEvent(new CustomEvent("narration:pause"));
   });
   audio.addEventListener("ended", () => setNarrating(false));
 

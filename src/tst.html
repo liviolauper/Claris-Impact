@@ -57,8 +57,11 @@
            Phrases (.post-it__phrase) : surlignées pendant que Nonno les dit.
            data-phrase="s" sur une phrase = son temps de début ; sans valeur, il est
            estimé d'après la longueur du texte. Relevé à l'oreille : ouvrir tst.html?releve.
-           data-speech-end : fin de la parole (s), borne des estimations. -->
-      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAPITRE-TOUS-mono96.m4a" preload="auto" data-speech-end="71.4"></audio>
+           data-speech-end : fin de la parole (s), borne des estimations.
+           data-phrase-lead : avance (s) de l'apparition des phrases et du défilement vers
+           les post-its sur la voix, pour tous les post-its. Le surlignage reste à l'heure.
+           Relever toujours les vrais temps de la voix : l'avance s'ajoute toute seule. -->
+      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAPITRE-TOUS-mono96.m4a" preload="auto" data-speech-end="71.4" data-phrase-lead="2"></audio>
     </aside>
 
     <!-- [ScrollSmoother] enveloppes du défilement lissé (voir main.js).

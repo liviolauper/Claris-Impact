@@ -69,39 +69,43 @@ const FLOAT_Y = 6; // px de part et d'autre : dérive verticale, la plus visible
 const FLOAT_X = 2.5; // px de part et d'autre : dérive horizontale, discrète
 const FLOAT_DURATION_Y = 3.2; // s par aller : lent, l'œil suit le texte sans effort
 const FLOAT_DURATION_X = 4.6; // s par aller : décalé du vertical, mouvement non mécanique
+// Lecture en pause : flottement bien plus marqué, signe que le récit attend
+const PAUSE_FLOAT = 3; // × amplitude : 18 px en vertical, 7,5 px en horizontal
+const PAUSE_FLOAT_IN = 1.2; // s pour atteindre le flottement marqué après la pause
+const PAUSE_FLOAT_OUT = 1.6; // s pour revenir au flottement initial à la reprise
+
+const floatStrength = { value: 1 };
+
+function setFloatStrength(value, duration) {
+  gsap.to(floatStrength, { value, duration, ease: "sine.inOut", overwrite: true });
+}
 
 function floatPostIt(card) {
   gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    const amplitude = () => (FLOAT_Y / card.offsetHeight) * 100;
+    const wave = { y: -1, x: -1 };
+    const setY = gsap.quickSetter(card, "yPercent");
+    const setX = gsap.quickSetter(card, "x", "px");
 
-    gsap.fromTo(
-      card,
-      { yPercent: () => -amplitude() },
-      {
-        yPercent: () => amplitude(),
-        duration: FLOAT_DURATION_Y,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-      }
-    );
+    gsap.to(wave, { y: 1, duration: FLOAT_DURATION_Y, ease: "sine.inOut", repeat: -1, yoyo: true });
+    gsap.to(wave, { x: 1, duration: FLOAT_DURATION_X, ease: "sine.inOut", repeat: -1, yoyo: true });
 
-    gsap.fromTo(
-      card,
-      { x: -FLOAT_X },
-      {
-        x: FLOAT_X,
-        duration: FLOAT_DURATION_X,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-      }
-    );
+    const apply = () => {
+      setY(((wave.y * FLOAT_Y * floatStrength.value) / card.offsetHeight) * 100);
+      setX(wave.x * FLOAT_X * floatStrength.value);
+    };
+    gsap.ticker.add(apply);
+
+    return () => {
+      gsap.ticker.remove(apply);
+      gsap.set(card, { yPercent: 0, x: 0 });
+    };
   });
 }
 
 export function initPostIts() {
   document.querySelectorAll(".post-it[data-gsap-reveal]").forEach(revealPostIt);
   document.querySelectorAll("[data-postit-pin]").forEach(pinPostIt);
-  document.querySelectorAll("[data-postit-pin] .post-it").forEach(floatPostIt);
+  document.querySelectorAll(".post-it").forEach(floatPostIt);
+  document.addEventListener("narration:pause", () => setFloatStrength(PAUSE_FLOAT, PAUSE_FLOAT_IN));
+  document.addEventListener("narration:play", () => setFloatStrength(1, PAUSE_FLOAT_OUT));
 }
