@@ -38,7 +38,9 @@
   background: #000;
 }
 
-// section:secondary — fond tramé repris de CI 2.0 (damier 20 px)
+// section:secondary — fond tramé repris de CI 2.0 (damier 20 px), assombri
+// par un dégradé radial (vignette) : noir 20 % au centre → 75 % aux bords.
+// Dégradé = fond de la section : l'émulateur (enfant) passe par-dessus.
 .secondary {
   display: flex;
   flex-direction: column;
@@ -51,9 +53,13 @@
   // ScrollTrigger, elle se réduirait sinon à la largeur de l'émulateur
   width: 100%;
   padding: 100px 16px;
-  background: url("../assets/img/ci-bg-pattern.png") 0 0 / 40px 40px repeat;
+  background:
+    radial-gradient(ellipse at center, rgba(#000, 0) 0%, rgba(#000, 0.75) 100%),
+    url("../assets/img/ci-bg-pattern.png") repeat;
   image-rendering: pixelated;
   overflow: hidden;
+  border-inline: #000 20vw solid;
+  border-block: #000 15vh solid;
 }
 
 .secondary__emu {
