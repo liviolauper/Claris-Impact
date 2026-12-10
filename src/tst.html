@@ -64,6 +64,18 @@
       <audio class="ctrl-bar__audio" src="assets/audio/00-CHAPITRE-TOUS-mono96.m4a" preload="auto" data-speech-end="71.4" data-phrase-lead="2"></audio>
     </aside>
 
+    <!-- Message au chargement : sans clic, les navigateurs bloquent le son.
+         « Activer le son » : son activé (narration + émulateur).
+         « Refuser » ou Échap : tout coupé (bouton son à 🔇), narration silencieuse.
+         Ensuite, atteindre le premier post-it lance la narration (js/narration-audio.js). -->
+    <dialog class="sound-dialog" data-sound-dialog aria-labelledby="sound-dialog-text">
+      <p class="sound-dialog__text" id="sound-dialog-text">Pour vivre pleinement l'expérience qui suit, activez le son.</p>
+      <div class="sound-dialog__actions">
+        <button class="sound-dialog__btn" type="button" data-sound-choice="off">Refuser</button>
+        <button class="sound-dialog__btn sound-dialog__btn--default" type="button" data-sound-choice="on" autofocus>Activer le son</button>
+      </div>
+    </dialog>
+
     <!-- [ScrollSmoother] enveloppes du défilement lissé (voir main.js).
          Header et ctrl-bar restent dehors : position: fixed. -->
     <div id="smooth-wrapper">

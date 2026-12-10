@@ -6,6 +6,7 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 const SCROLL_SPEED = 700;
 const SCROLL_DURATION = { min: 1.2, max: 3.5 };
 const PHRASE_LEAD = 2;
+const AUTO_START_GRACE = 1500;
 const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
 
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -193,11 +194,7 @@ export function initNarrationAudio() {
     if (follow) scrollToCue(index);
   });
 
-  playButton?.addEventListener("click", () => {
-    if (!audio.paused) {
-      audio.pause();
-      return;
-    }
+  const play = () => {
     follow = true;
     if (tween && pausedAt !== null && Math.abs(getScroll() - pausedAt) < 2) {
       setAutoScroll(true);
@@ -209,7 +206,19 @@ export function initNarrationAudio() {
       scrollToCue(current);
     }
     pausedAt = null;
-    audio.play();
+    return audio.play().catch(() => {
+      if (audio.muted) return;
+      setMuted(true);
+      return audio.play().catch(() => {});
+    });
+  };
+
+  playButton?.addEventListener("click", () => {
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    play();
   });
 
   prevButton?.addEventListener("click", () => {
@@ -229,12 +238,64 @@ export function initNarrationAudio() {
     frame.contentWindow?.postMessage({ type: "claris:audio", muted: audio.muted }, window.location.origin);
   emuFrames.forEach((frame) => frame.addEventListener("load", () => syncEmu(frame)));
 
-  soundButton?.addEventListener("click", () => {
-    audio.muted = !audio.muted;
-    soundButton.setAttribute("aria-pressed", String(!audio.muted));
-    soundButton.dataset.state = audio.muted ? "audio:off" : "audio:on";
+  const setMuted = (muted) => {
+    audio.muted = muted;
+    soundButton?.setAttribute("aria-pressed", String(!muted));
+    if (soundButton) soundButton.dataset.state = muted ? "audio:off" : "audio:on";
     emuFrames.forEach(syncEmu);
-  });
+  };
+
+  soundButton?.addEventListener("click", () => setMuted(!audio.muted));
+
+  let hasPlayed = false;
+  let autoStarted = false;
+  let graceUntil = 0;
+  let unlocking = false;
+  const firstTarget = () => (cards.length ? cueTarget(cards[0]) : Infinity);
+  const reachedFirst = () => getScroll() >= firstTarget() - 2;
+
+  const autoStart = () => {
+    if (autoStarted || hasPlayed || !answered || !audio.paused || !cards.length) return;
+    autoStarted = true;
+    graceUntil = performance.now() + AUTO_START_GRACE;
+    const wasUnlocking = unlocking;
+    unlocking = false;
+    play();
+    if (wasUnlocking && !audio.paused) onPlay();
+  };
+
+  const unlock = () => {
+    if (!audio.paused) return;
+    unlocking = true;
+    audio
+      .play()
+      .then(() => unlocking && audio.pause())
+      .catch(() => (unlocking = false));
+  };
+
+  const dialog = document.querySelector("[data-sound-dialog]");
+  let answered = !dialog || navigator.getAutoplayPolicy?.(audio) === "allowed";
+
+  const answer = (soundOn) => {
+    answered = true;
+    setMuted(!soundOn);
+    dialog.close();
+    if (reachedFirst()) autoStart();
+    else if (soundOn) unlock();
+  };
+
+  if (!answered) {
+    dialog.querySelectorAll("[data-sound-choice]").forEach((choice) =>
+      choice.addEventListener("click", () => answer(choice.dataset.soundChoice === "on"))
+    );
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      answer(false);
+    });
+    dialog.showModal();
+  }
+
+  if (cards.length) ScrollTrigger.create({ start: firstTarget, onEnter: autoStart });
 
   const tick = () => {
     renderPhrases();
@@ -246,13 +307,20 @@ export function initNarrationAudio() {
     if (playButton) playButton.dataset.state = playing ? "pause" : "play";
   };
 
-  audio.addEventListener("play", () => {
+  const onPlay = () => {
+    hasPlayed = true;
     setPlayState(true);
     setNarrating(true);
     gsap.ticker.add(tick);
     document.dispatchEvent(new CustomEvent("narration:play"));
-  });
+  };
+  audio.addEventListener("play", () => unlocking || onPlay());
   audio.addEventListener("pause", () => {
+    if (unlocking) {
+      unlocking = false;
+      audio.currentTime = 0;
+      return;
+    }
     setPlayState(false);
     if (follow && tween) {
       tween.pause();
@@ -267,6 +335,7 @@ export function initNarrationAudio() {
   audio.addEventListener("ended", () => setNarrating(false));
 
   const takeOver = () => {
+    if (performance.now() < graceUntil) return;
     if (!tween && !follow) return;
     follow = false;
     pausedAt = null;
