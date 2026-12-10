@@ -144,6 +144,13 @@ export function initNarrationAudio() {
 
   const setNarrating = (on) => document.body.classList.toggle("is-narrating", on);
 
+  const atStop = () => audio.currentTime >= parseFloat(audio.dataset.speechEnd) - 0.05;
+  const checkStop = () => {
+    if (audio.paused || !atStop()) return;
+    audio.pause();
+    setNarrating(false);
+  };
+
   const cueAtTime = (time) => cues.findLastIndex((cue) => cue.time() <= time + 0.01);
   const cueAtScroll = (y) => Math.max(0, cues.findLastIndex((cue) => cue.target() <= y + 2));
 
@@ -192,7 +199,7 @@ export function initNarrationAudio() {
       return;
     }
     const here = cueAtScroll(getScroll());
-    if (audio.ended || here !== cueAtTime(audio.currentTime)) audio.currentTime = cues[here].time();
+    if (audio.ended || atStop() || here !== cueAtTime(audio.currentTime)) audio.currentTime = cues[here].time();
     current = cueAtTime(audio.currentTime);
     follow = true;
     scrollToCue(current);
@@ -214,7 +221,10 @@ export function initNarrationAudio() {
     soundButton.setAttribute("aria-pressed", String(!audio.muted));
   });
 
-  const tick = () => renderPhrases();
+  const tick = () => {
+    renderPhrases();
+    checkStop();
+  };
 
   audio.addEventListener("play", () => {
     playButton?.setAttribute("aria-pressed", "true");

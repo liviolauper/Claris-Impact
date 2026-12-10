@@ -42,14 +42,14 @@
           <span class="visually-hidden">Son activé / coupé</span>
         </button>
       </div>
-      <!-- Narration principale (NarPrin), chapitre 1 : version compressée (AAC, ~0,9 Mo)
-           de 00-CHAP-1.wav. Pilotée par js/narration-audio.js : les post-its marqués
+      <!-- Narration principale (NarPrin), 5 chapitres : 00-CHAPITRE-TOUS.m4a en mono
+           AAC 96 kbit/s (~5,9 Mo). Chapitre 1 : mêmes temps que 00-CHAP-1. Pilotée par js/narration-audio.js : les post-its marqués
            data-cue apparaissent (défilement automatique) au temps indiqué, en secondes.
            Phrases (.post-it__phrase) : surlignées pendant que Nonno les dit.
            data-phrase="s" sur une phrase = son temps de début ; sans valeur, il est
            estimé d'après la longueur du texte. Relevé à l'oreille : ouvrir tst.html?releve.
            data-speech-end : fin de la parole (s), borne des estimations. -->
-      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAP-1.m4a" preload="auto" data-speech-end="71.4"></audio>
+      <audio class="ctrl-bar__audio" src="assets/audio/00-CHAPITRE-TOUS-mono96.m4a" preload="auto" data-speech-end="71.4"></audio>
     </aside>
 
     <!-- [ScrollSmoother] enveloppes du défilement lissé (voir main.js).
@@ -78,7 +78,7 @@
                  On épingle l'enveloppe, pas le post-it : l'épinglage et l'apparition
                  utilisent tous deux transform, ils se gêneraient sur le même élément. -->
             <div class="primary__pin" data-postit-pin>
-            <!-- data-cue : temps (s) de 00-CHAP-1 où Nonno commence ce post-it.
+            <!-- data-cue : temps (s) de la narration où Nonno commence ce post-it.
                  Post-it 1 : 1.9 = estimation (pauses de la voix), à vérifier à l'oreille.
                  Post-it 2 : 21.4 = fin du post-it 1, relevée à l'oreille. -->
             <article class="post-it primary__post primary__post--1" data-gsap-reveal data-cue="1.9">
