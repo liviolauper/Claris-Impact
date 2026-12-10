@@ -1,4 +1,18 @@
+@use "sass:map";
+
 // chap-placeholder — fenêtre de texte System 7 façon post-it (NAR-TXT)
+
+// Couleur du post-it selon son chapitre ([data-chapter]) : jaune, bleu, vert,
+// rose, violet (styles Figma NAR-TXT(post-it)/<couleur>)
+@each $chapter, $color in $postit-chapter-colors {
+  [data-chapter="#{$chapter}"] {
+    $c: map.get($postit-colors, $color);
+    --postit-bg: #{map.get($c, bg)};
+    --postit-stroke: #{map.get($c, stroke)};
+    --postit-btn: #{map.get($c, btn)};
+  }
+}
+
 .post-it {
   display: flex;
   flex-direction: column;

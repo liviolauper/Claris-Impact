@@ -6,10 +6,22 @@ $nav-on: #000000; // col-ON
 $nav-btn: #d1d1d1;
 $nav-retract: #d9d9d9;
 
-// sys7/windows/NAR-TXT(post-it)/yellow
-$postit-bg: #ffffb4; // bg
-$postit-stroke: #f9da49; // stroke+gradient
-$postit-btn: #f3b23e; // stroke-btn
+// sys7/windows/NAR-TXT(post-it)/<couleur> : une couleur par chapitre
+// (bg, stroke+gradient, stroke-btn)
+$postit-colors: (
+  yellow: (bg: #ffffb4, stroke: #f9da49, btn: #f3b23e), // chapitre 1
+  blue: (bg: #b1fcfe, stroke: #65dbfb, btn: #51b3f9), // chapitre 2
+  green: (bg: #d9feda, stroke: #86fb86, btn: #71f349), // chapitre 3
+  pink: (bg: #f9d9da, stroke: #f3b2b3, btn: #ef85f8), // chapitre 4
+  purple: (bg: #dadafc, stroke: #b3b3f9, btn: #b3b3f9), // chapitre 5
+);
+$postit-chapter-colors: (1: yellow, 2: blue, 3: green, 4: pink, 5: purple);
+
+// Couleurs lues via variables CSS (--postit-*), définies par chapitre dans
+// modules/_post-it.scss ; jaune par défaut
+$postit-bg: var(--postit-bg, #ffffb4);
+$postit-stroke: var(--postit-stroke, #f9da49);
+$postit-btn: var(--postit-btn, #f3b23e);
 
 // Phrase dite par Nonno : sélection de texte System 7 (vidéo inversée)
 $phrase-hl-bg: #000000;

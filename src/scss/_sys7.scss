@@ -92,7 +92,10 @@ $sys7-ring-sprite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 
 // Bouton par défaut : anneau en escalier, 2 px d'écart + 3 px d'anneau
 @mixin sys7-pixel-btn-default {
-  margin: 5px;
+  // & {} : déclaration après les règles imbriquées de sys7-pixel-btn
+  & {
+    margin: 5px;
+  }
 
   &::before {
     content: "";
