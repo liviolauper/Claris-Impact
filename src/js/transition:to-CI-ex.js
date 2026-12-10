@@ -48,9 +48,11 @@ const SIZES = [4, 6, 8, 12, 16, 24, 32, 48, 64];
 // Aimant (C)
 // Activation anticipée, en hauteurs d'écran avant chaque bord de la transition
 const MAGNET_MARGIN = 0.35;
-// Vitesse du trajet automatique (px/s) et bornes de sa durée (s)
-const MAGNET_SPEED = 3000;
-const MAGNET_DURATION = { min: 0.5, max: 1.6 };
+// Durée (s) du trajet automatique complet (entrée de zone → bout opposé),
+// quelle que soit la taille de l'écran. Trajet partiel (demi-tour, départ en
+// cours de route) : durée au prorata, jamais moins de MAGNET_MIN_DURATION.
+const MAGNET_FULL_DURATION = 4.5;
+const MAGNET_MIN_DURATION = 0.8;
 const MAGNET_EASE = "sine.inOut";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -202,7 +204,11 @@ function createMagnet(trigger, outTrigger, inTrigger) {
     const proxy = { y: from };
     tween = gsap.to(proxy, {
       y: target,
-      duration: gsap.utils.clamp(MAGNET_DURATION.min, MAGNET_DURATION.max, distance / MAGNET_SPEED),
+      // Part du trajet complet (bout de zone → bout opposé) restant à parcourir
+      duration: Math.max(
+        MAGNET_MIN_DURATION,
+        (MAGNET_FULL_DURATION * distance) / (bottom() - top() + margin())
+      ),
       ease: MAGNET_EASE,
       onUpdate: () => setScroll(proxy.y),
       onComplete: () => {

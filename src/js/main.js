@@ -5,6 +5,11 @@ import { initTransitionToCIEx } from "./transition:to-CI-ex.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
+// Rechargement de la page : toujours repartir du haut, sans restaurer la
+// position de scroll précédente. "manual" : le navigateur ne la restaure
+// plus ; ScrollTrigger oublie aussi celles qu'il a mémorisées.
+ScrollTrigger.clearScrollMemory("manual");
+window.scrollTo(0, 0);
 
 // ScrollSmoother - start
 if (document.querySelector("#smooth-content")) {
