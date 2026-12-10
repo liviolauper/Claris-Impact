@@ -87,6 +87,22 @@
   }
 }
 
+// Mot dit par Nonno, dans la phrase surlignée : léger soulignement.
+// Mots créés par js/narration-audio.js ; temps estimés selon les syllabes.
+.post-it__word {
+  text-decoration: underline $word-accent transparent;
+  text-underline-offset: $word-accent-offset;
+  transition: text-decoration-color 0.15s;
+
+  .is-narrating .post-it__phrase.is-current &.is-current {
+    text-decoration-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 // Ligne vide avant la chute (paragraphe vide dans Figma)
 .post-it__punch {
   margin-top: 2em;
