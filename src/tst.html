@@ -38,7 +38,9 @@
             <span class="visually-hidden">Chapitre suivant</span>
           </button>
         </div>
-        <button class="ctrl-bar__btn" type="button" data-ctrl="sound" aria-pressed="true">
+        <!-- Son : data-state audio:on (🔈) ou audio:off (🔇), basculé au clic (narration-audio.js) -->
+        <button class="ctrl-bar__btn ctrl-bar__btn--sound" type="button" data-ctrl="sound" data-state="audio:on" aria-pressed="true">
+          <span class="ctrl-bar__icon" aria-hidden="true"></span>
           <span class="visually-hidden">Son activé / coupé</span>
         </button>
       </div>

@@ -12,6 +12,9 @@ export abstract class EmulatorAudio {
     #input: EmulatorInput;
     #audioContext?: AudioContext;
     #debugInterval?: number;
+    // Claris'Impact : volume général (0 = muet), conservé si l'audio est réinitialisé.
+    #gainNode?: GainNode;
+    #muted = false;
     protected emulatorPlaybackNode?: AudioWorkletNode;
 
     constructor(input: EmulatorInput) {
@@ -64,7 +67,11 @@ export abstract class EmulatorAudio {
                 } as EmulatorAudioProcessorOptions,
             }
         );
-        this.emulatorPlaybackNode.connect(this.#audioContext.destination);
+        this.#gainNode = this.#audioContext.createGain();
+        this.#gainNode.gain.value = this.#muted ? 0 : 1;
+        this.emulatorPlaybackNode
+            .connect(this.#gainNode)
+            .connect(this.#audioContext.destination);
 
         // We can't start the audio context until there's a user gesture.
         if (this.#audioContext.state === "suspended") {
@@ -98,6 +105,13 @@ export abstract class EmulatorAudio {
                 () => this.#debugLog(sampleRate, sampleSize, channels),
                 100
             );
+        }
+    }
+
+    setMuted(muted: boolean) {
+        this.#muted = muted;
+        if (this.#gainNode) {
+            this.#gainNode.gain.value = muted ? 0 : 1;
         }
     }
 

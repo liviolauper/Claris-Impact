@@ -64,6 +64,17 @@ statusEl.classList.toggle("opaque", kiosk);
 let emulator: Emulator | undefined;
 let lastFrame: ImageData | undefined;
 
+// Son coupé / rétabli par le bouton son du site Claris'Impact (page parente, même
+// origine) : message {type: "claris:audio", muted}. Mémorisé si l'émulateur n'est pas prêt.
+let audioMuted = false;
+window.addEventListener("message", event => {
+    if (event.origin !== location.origin || event.data?.type !== "claris:audio") {
+        return;
+    }
+    audioMuted = Boolean(event.data.muted);
+    emulator?.setAudioMuted(audioMuted);
+});
+
 // Réinitialisation complète : la page (donc l'iframe qui la contient) est rechargée,
 // ce qui redémarre System 7.5.3 sur un disque neuf, ClarisImpact sur le Drawing vierge.
 function resetSession() {
@@ -153,6 +164,7 @@ async function boot() {
         },
         delegate
     );
+    emulator.setAudioMuted(audioMuted);
     void emulator.start();
     grower?.start();
 }

@@ -39,3 +39,21 @@
   background: $nav-btn;
   cursor: pointer;
 }
+
+// Bouton son : icône selon data-state, taille du bouton inchangée
+.ctrl-bar__btn--sound {
+  padding: 0;
+}
+
+.ctrl-bar__icon {
+  font-size: 32px;
+  line-height: 1;
+
+  [data-state="audio:on"] > &::before {
+    content: "🔈";
+  }
+
+  [data-state="audio:off"] > &::before {
+    content: "🔇";
+  }
+}

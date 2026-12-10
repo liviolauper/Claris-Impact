@@ -216,9 +216,16 @@ export function initNarrationAudio() {
     goToCue(Math.min(cues.length - 1, cueAtTime(audio.currentTime) + 1));
   });
 
+  const emuFrames = [...document.querySelectorAll(".emu__frame")];
+  const syncEmu = (frame) =>
+    frame.contentWindow?.postMessage({ type: "claris:audio", muted: audio.muted }, window.location.origin);
+  emuFrames.forEach((frame) => frame.addEventListener("load", () => syncEmu(frame)));
+
   soundButton?.addEventListener("click", () => {
     audio.muted = !audio.muted;
     soundButton.setAttribute("aria-pressed", String(!audio.muted));
+    soundButton.dataset.state = audio.muted ? "audio:off" : "audio:on";
+    emuFrames.forEach(syncEmu);
   });
 
   const tick = () => {

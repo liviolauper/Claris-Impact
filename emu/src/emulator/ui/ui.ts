@@ -589,6 +589,11 @@ export class Emulator {
         return this.#audio.capture();
     }
 
+    // Claris'Impact : son coupé / rétabli par le bouton son du site parent.
+    setAudioMuted(muted: boolean) {
+        this.#audio.setMuted(muted);
+    }
+
     stop() {
         this.#cancelPointer();
         const {screenCanvas: canvas} = this.#config;
