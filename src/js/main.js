@@ -179,12 +179,13 @@ if (scrollBars.length) {
 
 // Charge l'iframe de l'émulateur (System 7.5.3 + ClarisImpact 2.0, dossier emu/)
 // seulement lorsqu'elle approche de l'écran : son démarrage télécharge plusieurs Mo.
+// Exception : data-load="eager" → chargée tout de suite, au chargement de la page.
 document.querySelectorAll("iframe[data-src]").forEach((frame) => {
   const load = () => {
     frame.src = frame.dataset.src;
     frame.removeAttribute("data-src");
   };
-  if (!("IntersectionObserver" in window)) {
+  if (frame.dataset.load === "eager" || !("IntersectionObserver" in window)) {
     load();
     return;
   }

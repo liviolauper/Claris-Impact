@@ -102,7 +102,20 @@
         <!-- section:secondary — exercice sur ClarisImpact 2.0 (émulateur plus tard) -->
         <section class="secondary" aria-label="Chapitre 1 : exercice">
           <div class="secondary__emu">
-            <img src="assets/img/emu-placeholder.png" width="800" height="600" alt="Bureau de System 7.5.3 : emplacement de l'émulateur" />
+            <!-- Émulateur System 7.5.3 + ClarisImpact 2.0 (dossier emu/, comme emu.html).
+                 `data-src` : Parcel ne cherche pas à le résoudre ; js/main.js pose le src.
+                 `data-load="eager"` : chargée dès l'arrivée sur la page (plusieurs Mo),
+                 l'émulateur a démarré quand le visiteur atteint la section.
+                 `allow` : mode rapide (SharedArrayBuffer). -->
+            <iframe
+              class="emu__frame"
+              title="System 7.5.3 avec ClarisImpact 2.0"
+              width="800"
+              height="600"
+              allow="cross-origin-isolated"
+              data-src="emu/"
+              data-load="eager"
+            ></iframe>
           </div>
         </section>
       </article>
